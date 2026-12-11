@@ -21,6 +21,24 @@
    単一テーマ（ふんわりパステルの世界）を意図的に採用。
    ダーク環境でも同じ世界観を保つため、色は全てトークンで明示。
    ============================================================ */
+/* こどもが よむ・おぼえる「かんじ」は 教科書体に する（ver.2）
+   unicode-range で かんじだけに あてるので、ひらがな・カタカナは いまの まるい フォントの まま。
+   ・UDデジタル教科書体 … Windows 10/11 に はいっている
+   ・游教科書体         … Mac や、iPad（設定 > 一般 > フォント で ダウンロード）
+   どちらも ない たんまつでは いままでの フォントで でる（くずれない） */
+@font-face{
+  font-family: "HK-UD-Kanji"; font-weight: 100 600;
+  src: local("UD デジタル 教科書体 N-R"), local("UD Digi Kyokasho N-R"), local("UDDigiKyokashoN-R"),
+       local("YuKyo-Medium"), local("游教科書体 ミディアム"), local("YuKyokasho Medium");
+  unicode-range: U+3005, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF;
+}
+@font-face{
+  font-family: "HK-UD-Kanji"; font-weight: 700 900;
+  src: local("UD デジタル 教科書体 N-B"), local("UD Digi Kyokasho N-B"), local("UDDigiKyokashoN-B"),
+       local("YuKyo-Bold"), local("游教科書体 ボールド"), local("YuKyokasho Bold");
+  unicode-range: U+3005, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF;
+}
+
 :root{
   color-scheme: light;
 
@@ -56,6 +74,7 @@
   --f-display: 'Yusei Magic', 'Zen Maru Gothic', system-ui, sans-serif;
   --f-body: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
   --f-kanji: 'Klee One', 'Zen Maru Gothic', serif;
+  --f-ud: "HK-UD-Kanji";
 }
 :root[data-theme="dark"]{ color-scheme: light; }
 
@@ -280,6 +299,7 @@ body{
   letter-spacing: .1em; margin-bottom: 18px;
 }
 .q-sentence{
+  font-family: var(--f-ud), var(--f-body);
   font-size: clamp(1.25rem, 5.6vw, 1.6rem);
   /* よみがなは 行の 中に 入るので、行間を むりに ひろげる ひつようは ない */
   font-weight: 700; line-height: 2.3; margin: 0;
@@ -318,7 +338,7 @@ body{
   border-radius: 16px;
   background: var(--pink-soft);
   border: 3px dashed var(--pink);
-  font-family: var(--f-kanji); font-weight: 600;
+  font-family: var(--f-ud), var(--f-kanji); font-weight: 600;
   color: var(--pink-deep);
   position: relative;
   animation: blank-pulse 1.6s ease-in-out infinite;
@@ -352,7 +372,7 @@ body{
 
 .choices{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .choice{
-  font-family: var(--f-kanji);
+  font-family: var(--f-ud), var(--f-kanji);
   font-weight: 600;
   font-size: clamp(2.4rem, 13vw, 3.2rem);
   line-height: 1;
@@ -520,7 +540,7 @@ body{
 .kchip-face{
   width: 58px; height: 58px; border-radius: 16px;
   display: grid; place-items: center;
-  font-family: var(--f-kanji); font-weight: 600; font-size: 2rem;
+  font-family: var(--f-ud), var(--f-kanji); font-weight: 600; font-size: 2rem;
   box-shadow: 0 4px 0 rgba(232,97,154,.14);
 }
 .kchip.weak .kchip-face{ background: var(--lav-soft); color: var(--lav-deep); }
@@ -609,7 +629,7 @@ body{
   background-image: repeating-linear-gradient(180deg, var(--pink) 0 10px, transparent 10px 20px);
   background-color: transparent; }
 .masu span{
-  font-family: var(--f-kanji); font-weight: 600;
+  font-family: var(--f-ud), var(--f-kanji); font-weight: 600;
   font-size: min(180px, 50vw); line-height: 1;
   color: var(--pink);
   position: relative; z-index: 1;
@@ -1007,6 +1027,54 @@ body{
 .wp-status b{ color: var(--pink-deep); font-size: 1.1rem; }
 .wpad .btn:disabled{ opacity: .5; cursor: default; }
 
+/* ============================================================
+   ver.2：テストの ふくしゅう
+   ============================================================ */
+.btn.tests{
+  background: linear-gradient(100deg, var(--yellow) 0%, var(--pink) 100%);
+  color: #fff;
+  box-shadow: 0 6px 0 var(--yellow-deep), 0 12px 20px rgba(224,168,46,.24);
+}
+.btn.tests:active{ box-shadow: 0 2px 0 var(--yellow-deep); }
+.t-empty{ margin: 0; text-align: center; font-weight: 700; color: var(--ink-soft); font-size: .88rem; line-height: 1.8; }
+.t-item{ padding: 14px 0; border-top: 2px dashed var(--line); }
+.t-item:first-child{ border-top: none; padding-top: 0; }
+.t-item:last-child{ padding-bottom: 0; }
+.t-head{ display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.t-title{ font-weight: 900; font-size: .98rem; }
+.t-date{ font-size: .72rem; font-weight: 700; color: var(--ink-soft); }
+.t-prog{ display: flex; align-items: center; gap: 10px; margin: 10px 0 12px; font-size: .8rem; font-weight: 900; color: var(--ink-soft); }
+.t-prog .bar{ height: 12px; }
+.t-prog b{ color: var(--pink-deep); }
+.t-item.clear .t-prog b{ color: var(--mint-deep); }
+.t-btns{ display: flex; gap: 10px; }
+.t-btns .btn{ padding: 13px 12px; font-size: .92rem; }
+.t-btns .t-start{ flex: 2; }
+.t-btns .t-del{ flex: 1; }
+.t-steps{ margin: 0 0 12px; padding-left: 1.3em; font-size: .84rem; font-weight: 700; line-height: 1.7; color: var(--ink); }
+.t-steps li{ margin-bottom: 4px; }
+.t-note{ display: block; font-size: .76rem; color: var(--ink-soft); }
+.t-copy{ margin-bottom: 12px; }
+.t-input{
+  width: 100%; display: block; margin: 0 0 12px;
+  font-family: var(--f-body); font-size: .95rem; font-weight: 700; line-height: 1.7;
+  color: var(--ink); background: var(--milk); resize: vertical;
+  border: 3px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px;
+}
+.t-input:focus{ outline: none; border-color: var(--lav); }
+.t-prev{ margin-top: 14px; }
+.t-prev h3{ margin: 0 0 8px; font-size: .95rem; font-weight: 900; color: var(--mint-deep); }
+.t-prev ul{ list-style: none; margin: 0 0 12px; padding: 0; }
+.t-prev li{ padding: 6px 0; border-bottom: 1px dashed var(--line); font-weight: 700; line-height: 2.1; }
+.t-prev .t-no{ display: inline-block; min-width: 2em; color: var(--ink-soft); }
+.t-ans{
+  display: inline-block; padding: 0 6px; margin: 0 2px; border-radius: 8px;
+  background: var(--pink-soft); color: var(--pink-deep); font-family: var(--f-kanji); font-weight: 600;
+}
+.t-ans ruby rt, .t-prev ruby rt{ font-size: .6em; color: var(--ink-soft); }
+.t-err{ margin: 0 0 12px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--lav-soft); color: var(--lav-deep); font-size: .8rem; font-weight: 700; line-height: 1.7; }
+.t-err code{ font-family: inherit; word-break: break-all; }
+
 @media (prefers-reduced-motion: reduce){
   .buddy .b-body, .buddy .b-eyes, .gift-stage, .kira-shine, .tap-hint{ animation: none !important; }
 }
@@ -1064,6 +1132,9 @@ body{
     <button class="btn write" id="btn-write" type="button">
       <span class="lv-tag">レベル 3</span>ゆびで かく もんだい ✏️
     </button>
+    <button class="btn tests" id="btn-tests" type="button">
+      <span class="lv-tag">がっこうの テスト</span>テストの ふくしゅう 📝
+    </button>
     <button class="btn test" id="btn-test" type="button">
       <span class="lv-tag">かんじテスト</span>テストべんきょう
     </button>
@@ -1074,7 +1145,7 @@ body{
 
     <p class="foot">せいせきと ごほうびは この たんまつに ほぞんされます<br>
       かきじゅん データ：<a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a>（CC BY-SA 3.0）<br>
-      <a href="../">まえの バージョンは こちら</a></p>
+      <a href="./font-check.html">教科書体の ひょうじ チェック</a> ／ <a href="../">まえの バージョンは こちら</a></p>
   </section>
 
   <!-- ========== クイズ ========== -->
@@ -1159,6 +1230,33 @@ body{
 
     <button class="btn" id="btn-again">もう いっかい！</button>
     <button class="btn ghost" id="btn-home">ホームに もどる</button>
+  </section>
+
+  <!-- ========== テストの ふくしゅう ========== -->
+  <section class="screen" id="s-tests">
+    <div class="logo">
+      <h1>テストの<br>ふくしゅう</h1>
+      <p class="sub">まちがえた もんだいを かいて おぼえよう</p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title"><span class="dot"></span>とりこんだ テスト</h2>
+      <div id="t-list"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title"><span class="dot" style="background:var(--yellow);box-shadow:0 0 0 4px var(--yellow-soft)"></span>もんだいを とりこむ（おうちの かたへ）</h2>
+      <ol class="t-steps">
+        <li>テストの写真を Claude に送り、下の「頼む文章」をいっしょに送ってください。<span class="t-note">名前の部分は隠しても大丈夫です。</span></li>
+        <li>Claude が作った「取り込みコード」を、下の欄に貼りつけて「よみこむ」を押します。</li>
+      </ol>
+      <button class="btn ghost t-copy" id="t-copy" type="button">📋 頼む文章を コピー</button>
+      <textarea class="t-input" id="t-input" rows="7" spellcheck="false" placeholder="# 3年 9・10月の漢字のたしかめ&#10;⑳ [空港:くうこう]に{向:む}かう&#10;㊶ にぎやかな[祭:まつ]り"></textarea>
+      <button class="btn mint" id="t-parse" type="button">よみこむ</button>
+      <div id="t-preview"></div>
+    </div>
+
+    <button class="btn ghost" id="btn-tests-back">ホームに もどる</button>
   </section>
 
   <!-- ========== ごほうびコレクション ========== -->
@@ -1617,7 +1715,7 @@ const STAMP_SVGS = [
 /* ver.2 も おなじ キーを つかい、ver.1 の スタンプ・せいせきを そのまま ひきつぐ。
    kira（キラカードの ばんごう）は ver.2 で ふえた こうもく。ver.1 は むしするだけなので こわれない */
 const KEY = "hanamaru-kanji-v1";
-const blankSave = () => ({ stats:{}, wstats:{}, stamps:0, clears:0, furigana:true, grade:"all", kira:[], hstats:{} });
+const blankSave = () => ({ stats:{}, wstats:{}, stamps:0, clears:0, furigana:true, grade:"all", kira:[], hstats:{}, tests:[], tstats:{} });
 
 function load(){
   try{
@@ -1681,6 +1779,10 @@ function pickSet(list, stats, keyOf, size){
 }
 
 function buildSet(size = 10){
+  if(LEVEL === 5){
+    const t = (DB.tests || []).find(x => x.id === CUR_TEST);
+    return t ? pickSet(t.items, DB.tstats, q => q.id, size) : [];
+  }
   if(LEVEL === 4){
     // かく もんだいは おなじ かんじが 2かい でないように 1もじ 1もんに しぼる
     const seen = new Set();
@@ -1820,23 +1922,34 @@ let LEVEL = 1, subIdx = 0, subResult = [null, null], combo = 0;
 
 function startQuiz(level){
   if(level) LEVEL = level;
-  SET = buildSet(LEVEL === 4 ? WRITE_SET : 10);
+  SET = buildSet(LEVEL >= 4 ? WRITE_SET : 10);
   idx = 0; correctCount = 0; missed = []; locked = false; combo = 0;
-  if(LEVEL === 4) SET.forEach(q => loadStrokes(q.k));   // さきに よみこんで おく
+  if(LEVEL >= 4) SET.forEach(q => Array.from(q.a || q.k).forEach(loadStrokes));   // さきに よみこんで おく
   show("s-quiz");
   renderQuestion();
 }
 
 function renderQuestion(){
   const q = SET[idx];
-  $("#q-count").textContent = `${LEVEL === 3 ? "テスト" : LEVEL === 4 ? "かく" : "Lv." + LEVEL}　${idx + 1} / ${SET.length}`;
+  $("#q-count").textContent = `${LEVEL === 3 ? "テスト" : LEVEL === 4 ? "かく" : LEVEL === 5 ? "ふくしゅう" : "Lv." + LEVEL}　${idx + 1} / ${SET.length}`;
   $("#q-bar").style.width = ((idx) / SET.length * 100) + "%";
   $("#q-hearts").textContent = "♥".repeat(Math.max(0, correctCount)).slice(0, 10);
   $("#q-hearts").style.color = "#FF9EC4";
   $("#q-write").hidden = true;
   $("#q-choices").hidden = false;
 
-  if(LEVEL === 1 || LEVEL === 4){
+  if(LEVEL === 5){
+    // テストと おなじ かたち：わくの よこに よみ、おくりがなは そとに
+    const n = Array.from(q.a).length;
+    $("#q-label").textContent = "□の かんじを かこう！";
+    $("#q-sentence").innerHTML =
+      q.pre +
+      `<span class="blankwrap"><span class="yomi">${q.yomi}</span><span class="brow">` +
+      Array.from({ length: n }, (_, i) => `<span class="blank" id="${n === 1 ? "blank" : "b" + i}">?</span>`).join("") +
+      `</span></span>` +
+      q.post;
+    startWriting(q);
+  }else if(LEVEL === 1 || LEVEL === 4){
     $("#q-label").textContent = LEVEL === 4 ? "□の かんじを かこう！" : "□に はいる かんじは？";
     $("#q-sentence").innerHTML =
       q.pre +
@@ -1857,8 +1970,8 @@ function renderQuestion(){
     renderSub(q);
   }
   applyFurigana();
-  $("#s-quiz").classList.toggle("writing", LEVEL === 4);
-  buddy("quiz-buddy", "", LEVEL === 4 ? "ゆびで かいてね！" : pick(SAY.idle));
+  $("#s-quiz").classList.toggle("writing", LEVEL >= 4);
+  buddy("quiz-buddy", "", LEVEL >= 4 ? "ゆびで かいてね！" : pick(SAY.idle));
   locked = false;
 }
 
@@ -2012,7 +2125,7 @@ function exampleHTML(e, color){
   return `${e.pre}<b style="color:${color}">${e.k}</b>${e.post}`;
 }
 function yomiLabel(e){
-  return e.word ? `じゅくご：${e.word}（${e.yomi}）` : `よみ：${e.yomi}`;
+  return e.word && e.word.length > 1 ? `じゅくご：${e.word}（${e.yomi}）` : `よみ：${e.yomi}`;
 }
 /* にがてな かんじ の 拡大表示で つかう れい */
 function exampleFor(k){
@@ -2448,12 +2561,23 @@ function setWriteBtns(on){
   $("#wp-give").disabled = !on;
 }
 function updateWriteStatus(){
-  $("#wp-status").innerHTML = `<b>${W.at + 1}</b>かくめ を かいてね（ぜんぶで ${W.tpl.length}かく）`;
+  const which = W.chars && W.chars.length > 1 ? `${W.ci + 1}もじめの ` : "";
+  $("#wp-status").innerHTML = `${which}<b>${W.at + 1}</b>かくめ を かいてね（ぜんぶで ${W.tpl.length}かく）`;
 }
 
-async function startWriting(q){
+/* 1もんの はじめ。こたえが 2もじ いじょう（テストの じゅくご）なら 1もじずつ かく */
+function startWriting(q){
+  W.q = q;
+  W.chars = q.a ? Array.from(q.a) : [q.k];
+  W.ci = 0;
+  W.charOk = [];
+  startChar();
+}
+
+async function startChar(){
   const token = ++W.token;
-  Object.assign(W, { q, tpl: [], at: 0, miss: 0, strokeMiss: 0, hints: 0, pts: null, pid: null, done: false, lastBad: false });
+  const q = W.q, k = W.chars[W.ci];
+  Object.assign(W, { tpl: [], at: 0, miss: 0, strokeMiss: 0, hints: 0, pts: null, pid: null, done: false, lastBad: false });
   $("#q-choices").hidden = true;
   $("#q-choices").innerHTML = "";
   $("#q-write").hidden = false;
@@ -2463,16 +2587,33 @@ async function startWriting(q){
   $("#wp-box").classList.remove("good");
   $("#wp-status").textContent = "じゅんびちゅう…";
   setWriteBtns(false);
+  if(W.chars.length > 1){
+    // いま かく マスだけ ひからせる
+    W.chars.forEach((_, i) => {
+      const el = $("#b" + i);
+      if(el && i >= W.ci) el.classList.toggle("waiting", i !== W.ci);
+    });
+  }
 
-  const data = await loadStrokes(q.k);
+  const data = await loadStrokes(k);
   if(token !== W.token) return;
   if(!data){
-    // おてほんが よめない（オフラインなど）ときは えらぶ もんだいに きりかえる
     W.done = true;
-    $("#q-write").hidden = true;
-    $("#q-choices").hidden = false;
-    $("#q-label").textContent = "□に はいる かんじは？";
-    renderChoices(q.k, [q.k, ...q.wrong], q);
+    if(LEVEL === 4){
+      // おてほんが よめない（オフラインなど）ときは えらぶ もんだいに きりかえる
+      $("#q-write").hidden = true;
+      $("#q-choices").hidden = false;
+      $("#q-label").textContent = "□に はいる かんじは？";
+      renderChoices(q.k, [q.k, ...q.wrong], q);
+    }else{
+      // テストの ふくしゅうは えらぶ もんだいが つくれないので、きろくせずに つぎへ
+      $("#wp-status").textContent = "おてほんが よみこめなかったよ。インターネットを たしかめてね";
+      setTimeout(() => {
+        if(token !== W.token || !$("#s-quiz").classList.contains("on")) return;
+        idx++;
+        if(idx < SET.length) renderQuestion(); else finish();
+      }, 2200);
+    }
     return;
   }
   const hint = $("#wp-hint");
@@ -2574,28 +2715,48 @@ function giveUp(){
 function completeWriting(gaveUp){
   W.done = true;
   setWriteBtns(false);
-  const q = W.q, token = W.token;
-  const ok = !gaveUp && (W.miss + W.hints * 2) <= 3;
-  const s = hstatOf(q.k);
+  const q = W.q, token = W.token, k = W.chars[W.ci];
+  const charOk = !gaveUp && (W.miss + W.hints * 2) <= 3;
+  W.charOk.push(charOk);
+  if(!charOk && !missed.some(m => m.k === k)){
+    missed.push(q.a ? { k, yomi: q.yomi, pre: q.pre, post: q.post, word: q.a } : q);
+  }
+
+  const blank = W.chars.length > 1 ? $("#b" + W.ci) : $("#blank");
+  blank.classList.remove("waiting");
+  blank.textContent = k;
+  blank.classList.add(charOk ? "done" : "miss");
+
+  // じゅくごの とちゅう：つぎの もじへ
+  if(W.ci < W.chars.length - 1){
+    $("#wp-status").textContent = charOk ? "いいね！ つぎの もじ" : "つぎの もじも がんばろう";
+    if(charOk){ seCorrect(); buddy("quiz-buddy", "happy", "いいね！ つぎの もじ！", "yes"); }
+    else      { buddy("quiz-buddy", "oops", "おぼえて おこうね。つぎの もじ！", "no"); }
+    setTimeout(() => {
+      if(token !== W.token || !$("#s-quiz").classList.contains("on")) return;
+      W.ci++;
+      startChar();
+    }, 1100);
+    return;
+  }
+
+  const ok = W.charOk.every(Boolean);
+  const s = LEVEL === 5 ? tstatOf(q.id) : hstatOf(q.k);
   s.seen++;
   if(ok){
     s.streak++;
-    if(s.streak >= 3) s.mastered = true;
+    if(s.streak >= (LEVEL === 5 ? TEST_CLEAR : 3)) s.mastered = true;
     correctCount++;
   }else{
     s.streak = 0; s.wrong++; s.mastered = false; s.lastWrong = Date.now();
-    if(!missed.some(m => m.k === q.k)) missed.push(q);
   }
   save();
 
-  const blank = $("#blank");
-  blank.textContent = q.k;
-  blank.classList.add(ok ? "done" : "miss");
   $("#wp-status").textContent = ok ? "かけたね！" : "つぎは できるよ！";
   if(ok){
     $("#wp-box").classList.add("good");
     seCorrect();
-    react(true, q.k);
+    react(true, q.a || q.k);
   }else{
     seWrong();
     combo = 0;
@@ -2658,6 +2819,160 @@ function completeWriting(gaveUp){
   });
   $("#wp-give").addEventListener("click", () => { seTap(); giveUp(); });
 })();
+
+/* ============================================================
+   ver.2-6. テストの ふくしゅう（しゃしんを Claude で よみとった「とりこみコード」を いれる）
+   とりこみコードの かたち（1ぎょう 1もん）：
+     # テストの なまえ
+     ⑳ [空港:くうこう]に{向:む}かう      … [こたえ:よみ]、{かんじ:ふりがな}
+     ㊶ にぎやかな[祭:まつ]り            … おくりがなは [] の そと
+   ============================================================ */
+const TEST_CLEAR = 2;       // 2かい つづけて かけたら その もんだいは クリア
+let CUR_TEST = null, pendingTest = null;
+
+const TEST_PROMPT = `この漢字テストの写真から、まちがえた問題（赤いレ点や×の問題）だけを「はなまるかんじ」の取り込みコードにしてください。
+
+形式：
+・1行目は「# テストの名前」
+・そのあと 1行に1問。問題番号は行の先頭に付けてよい
+・答えの漢字は [漢字:よみ] で囲む（よみはひらがな）
+・送りがなは [ ] の外に書く
+・答え以外の漢字にふりがなを付けるときは {漢字:よみ}
+・テストには正解が書かれていないので、よみと文から正しい漢字を判断する
+
+例：
+# 3年 9・10月の漢字のたしかめ
+⑳ [空港:くうこう]に{向:む}かう
+㊶ にぎやかな[祭:まつ]り
+
+取り込みコードだけを、コードブロックで出力してください。`;
+
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const rubyfy = t => esc(t).replace(/[{｛]([^}｝:：]+)[:：]([^}｝]+)[}｝]/g, "<ruby>$1<rt>$2</rt></ruby>");
+
+function tstatOf(id){
+  DB.tstats = DB.tstats || {};
+  if(!DB.tstats[id]) DB.tstats[id] = { streak:0, wrong:0, seen:0, mastered:false, lastWrong:0 };
+  return DB.tstats[id];
+}
+
+function parseTestCode(text){
+  const lines = String(text).replace(/\r/g, "").replace(/^```.*$/gm, "").split("\n").map(l => l.trim()).filter(Boolean);
+  let title = "";
+  const items = [], errors = [];
+  for(const line of lines){
+    const h = line.match(/^(?:#|はなまるテスト[:：])\s*(.+)$/);
+    if(h){ title = h[1].trim(); continue; }
+    const m = line.match(/^([\u2460-\u2473\u3251-\u325F\u32B1-\u32BF]|\(?\d+[.．、)）]?)?\s*(.*)$/);
+    const no = (m[1] || "").replace(/[.．、)）(]/g, ""), body = m[2];
+    const ans = Array.from(body.matchAll(/[\[［]([^\]］:：]+)[:：]([^\]］]+)[\]］]/g));
+    if(ans.length !== 1){ errors.push(line); continue; }
+    const a = ans[0][1].trim(), yomi = ans[0][2].trim();
+    if(!/^[\u4E00-\u9FFF々]{1,4}$/.test(a)){ errors.push(line); continue; }
+    items.push({
+      no, a, yomi: esc(yomi),
+      pre:  rubyfy(body.slice(0, ans[0].index)),
+      post: rubyfy(body.slice(ans[0].index + ans[0][0].length)),
+    });
+  }
+  return { title, items, errors };
+}
+
+const fmtDate = ms => { const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()}`; };
+const testProgress = t => t.items.filter(q => (DB.tstats[q.id] || {}).mastered).length;
+
+function renderTests(){
+  const box = $("#t-list");
+  const tests = DB.tests || [];
+  if(!tests.length){
+    box.innerHTML = `<p class="t-empty">まだ テストが ないよ。<br>したの「もんだいを とりこむ」から いれてね。</p>`;
+    return;
+  }
+  box.innerHTML = tests.map(t => {
+    const done = testProgress(t), all = t.items.length, clear = done === all;
+    return `<div class="t-item ${clear ? "clear" : ""}">
+        <div class="t-head"><span class="t-title">${esc(t.title)}</span><span class="t-date">${fmtDate(t.at)} に とりこみ</span></div>
+        <div class="t-prog">
+          <span class="bar"><i style="width:${done / all * 100}%"></i></span>
+          <span>${clear ? "<b>ぜんぶ クリア！</b>" : `クリア <b>${done}</b> / ${all}もん`}</span>
+        </div>
+        <div class="t-btns">
+          <button class="btn t-start" type="button" data-id="${t.id}">ふくしゅう する ✏️</button>
+          <button class="btn ghost t-del" type="button" data-id="${t.id}">けす</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function previewTest(){
+  const r = parseTestCode($("#t-input").value);
+  pendingTest = r.items.length ? r : null;
+  const box = $("#t-preview");
+  if(!r.items.length){
+    box.innerHTML = `<div class="t-prev"><p class="t-err">よみこめる もんだいが なかったよ。<br>こたえの かんじを [漢字:よみ] の かたちで かこんでね。</p></div>`;
+    return;
+  }
+  box.innerHTML = `<div class="t-prev">
+      <h3>${esc(r.title || "なまえの ない テスト")}：${r.items.length}もん よみこめたよ</h3>
+      <ul>${r.items.map(q => `<li><span class="t-no">${esc(q.no)}</span>${q.pre}<span class="t-ans"><ruby>${esc(q.a)}<rt>${q.yomi}</rt></ruby></span>${q.post}</li>`).join("")}</ul>
+      ${r.errors.length ? `<p class="t-err">よみこめなかった ぎょう（${r.errors.length}）：<br>${r.errors.map(l => `<code>${esc(l)}</code>`).join("<br>")}</p>` : ""}
+      <button class="btn" id="t-save" type="button">これで とりこむ</button>
+    </div>`;
+  $("#t-save").addEventListener("click", saveTest);
+}
+
+function saveTest(){
+  if(!pendingTest) return;
+  const id = "t" + Date.now().toString(36);
+  const at = Date.now();
+  DB.tests = DB.tests || [];
+  DB.tests.unshift({
+    id, at,
+    title: pendingTest.title || `テスト（${fmtDate(at)}）`,
+    items: pendingTest.items.map((q, i) => ({ ...q, id: `${id}-${i}` })),
+  });
+  save();
+  pendingTest = null;
+  $("#t-input").value = "";
+  $("#t-preview").innerHTML = "";
+  seCorrect();
+  renderTests();
+  $("#t-list").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
+}
+
+function deleteTest(id){
+  const t = (DB.tests || []).find(x => x.id === id);
+  if(!t || !confirm(`「${t.title}」を けしますか？\nふくしゅうの きろくも きえます。`)) return;
+  t.items.forEach(q => { delete DB.tstats[q.id]; });
+  DB.tests = DB.tests.filter(x => x.id !== id);
+  save();
+  renderTests();
+}
+
+async function copyPrompt(){
+  const b = $("#t-copy");
+  try{
+    await navigator.clipboard.writeText(TEST_PROMPT);
+  }catch(e){
+    // クリップボードが つかえない ときは にゅうりょくらんに いれて えらんで おく
+    const ta = $("#t-input");
+    ta.value = TEST_PROMPT; ta.focus(); ta.select();
+    try{ document.execCommand("copy"); }catch(_){}
+  }
+  seTap();
+  b.textContent = "✅ コピーしました";
+  setTimeout(() => { b.textContent = "📋 頼む文章を コピー"; }, 2000);
+}
+
+$("#btn-tests").addEventListener("click", () => { seTap(); renderTests(); show("s-tests"); });
+$("#btn-tests-back").addEventListener("click", () => { seTap(); goHome(); });
+$("#t-copy").addEventListener("click", copyPrompt);
+$("#t-parse").addEventListener("click", () => { seTap(); previewTest(); });
+$("#t-list").addEventListener("click", e => {
+  const st = e.target.closest(".t-start"), del = e.target.closest(".t-del");
+  if(st){ seTap(); CUR_TEST = st.dataset.id; startQuiz(5); }
+  if(del){ seTap(); deleteTest(del.dataset.id); }
+});
 
 /* ============================================================
    ver.2-3. スタンプの「ポンッ」
