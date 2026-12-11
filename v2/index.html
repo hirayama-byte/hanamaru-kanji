@@ -1047,7 +1047,9 @@ body{
 .t-prog .bar{ height: 12px; }
 .t-prog b{ color: var(--pink-deep); }
 .t-item.clear .t-prog b{ color: var(--mint-deep); }
-.t-btns{ display: flex; gap: 10px; }
+.t-btns{ display: flex; gap: 10px; flex-wrap: wrap; }
+.t-btns .t-restart{ flex: 1; }
+.t-sub{ display: block; font-size: .7rem; opacity: .9; margin-top: 2px; letter-spacing: .04em; }
 .t-btns .btn{ padding: 13px 12px; font-size: .92rem; }
 .t-btns .t-start{ flex: 2; }
 .t-btns .t-del{ flex: 1; }
@@ -1715,7 +1717,7 @@ const STAMP_SVGS = [
 /* ver.2 も おなじ キーを つかい、ver.1 の スタンプ・せいせきを そのまま ひきつぐ。
    kira（キラカードの ばんごう）は ver.2 で ふえた こうもく。ver.1 は むしするだけなので こわれない */
 const KEY = "hanamaru-kanji-v1";
-const blankSave = () => ({ stats:{}, wstats:{}, stamps:0, clears:0, furigana:true, grade:"all", kira:[], hstats:{}, tests:[], tstats:{} });
+const blankSave = () => ({ stats:{}, wstats:{}, stamps:0, clears:0, furigana:true, grade:"all", kira:[], hstats:{}, tests:[], tstats:{}, tpos:{} });
 
 function load(){
   try{
@@ -1780,8 +1782,9 @@ function pickSet(list, stats, keyOf, size){
 
 function buildSet(size = 10){
   if(LEVEL === 5){
-    const t = (DB.tests || []).find(x => x.id === CUR_TEST);
-    return t ? pickSet(t.items, DB.tstats, q => q.id, size) : [];
+    // テストの ふくしゅうは まちがえた もんだいを ばんごうじゅんに ぜんぶ だす（ランダムに しない）
+    const t = allTests().find(x => x.id === CUR_TEST);
+    return t ? t.items.slice() : [];
   }
   if(LEVEL === 4){
     // かく もんだいは おなじ かんじが 2かい でないように 1もじ 1もんに しぼる
@@ -1918,13 +1921,19 @@ function renderStamps(el, noteEl, pressIndex = -1){
    8. クイズ ほんたい
    ============================================================ */
 let SET = [], idx = 0, correctCount = 0, missed = [], locked = false;
-let LEVEL = 1, subIdx = 0, subResult = [null, null], combo = 0;
+let LEVEL = 1, subIdx = 0, subResult = [null, null], combo = 0, START_IDX = 0;
 
 function startQuiz(level){
   if(level) LEVEL = level;
   SET = buildSet(LEVEL >= 4 ? WRITE_SET : 10);
   idx = 0; correctCount = 0; missed = []; locked = false; combo = 0;
-  if(LEVEL >= 4) SET.forEach(q => Array.from(q.a || q.k).forEach(loadStrokes));   // さきに よみこんで おく
+  START_IDX = 0;
+  if(LEVEL === 5){
+    // とちゅうで やめた ときは つづきから
+    DB.tpos = DB.tpos || {};
+    START_IDX = idx = Math.min(DB.tpos[CUR_TEST] || 0, Math.max(0, SET.length - 1));
+  }
+  if(LEVEL >= 4) SET.slice(idx, idx + 6).forEach(q => Array.from(q.a || q.k).forEach(loadStrokes));   // さきに よみこんで おく
   show("s-quiz");
   renderQuestion();
 }
@@ -1941,7 +1950,9 @@ function renderQuestion(){
   if(LEVEL === 5){
     // テストと おなじ かたち：わくの よこに よみ、おくりがなは そとに
     const n = Array.from(q.a).length;
-    $("#q-label").textContent = "□の かんじを かこう！";
+    $("#q-label").textContent = `${q.no ? q.no + " " : ""}□の かんじを かこう！`;
+    // つぎの もんだいの おてほんも さきに よみこむ
+    if(SET[idx + 1]) Array.from(SET[idx + 1].a).forEach(loadStrokes);
     $("#q-sentence").innerHTML =
       q.pre +
       `<span class="blankwrap"><span class="yomi">${q.yomi}</span><span class="brow">` +
@@ -2145,7 +2156,7 @@ function finish(){
   save();
   const after = unlockedCount();
 
-  const total = SET.length, rate = correctCount / total;
+  const total = SET.length - (LEVEL === 5 ? START_IDX : 0), rate = correctCount / total;
   $("#r-score").innerHTML = `${total}もん ちゅう <b>${correctCount}</b> もん せいかい！`;
   $("#r-msg").textContent =
     rate === 1  ? "パーフェクト！ かんぺきだよ、すごい！" :
@@ -2750,6 +2761,10 @@ function completeWriting(gaveUp){
   }else{
     s.streak = 0; s.wrong++; s.mastered = false; s.lastWrong = Date.now();
   }
+  if(LEVEL === 5){
+    DB.tpos = DB.tpos || {};
+    DB.tpos[CUR_TEST] = idx + 1 < SET.length ? idx + 1 : 0;
+  }
   save();
 
   $("#wp-status").textContent = ok ? "かけたね！" : "つぎは できるよ！";
@@ -2878,27 +2893,66 @@ function parseTestCode(text){
   return { title, items, errors };
 }
 
+/* アプリに くみこんだ テスト。ここに いれると どの たんまつでも「テストの ふくしゅう」に でる。
+   code は とりこみコードと おなじ かたち。id は きろくの なまえに なるので かえない こと */
+const BUILTIN_TEST_CODES = [
+  { id: "b-3nen-0910", at: new Date(2026, 11, 11).getTime(), code: `
+# 3年 9・10月の漢字のたしかめ
+④ ゆう[勝:しょう]する
+⑧ [風:ふう]りんの{音:おと}
+⑪ {白:はく}[米:まい]を{食:た}べる
+⑱ [石油:せきゆ]を{使:つか}う
+⑳ [空港:くうこう]に{向:む}かう
+㉑ [草笛:くさぶえ]をふく
+㉒ [雲海:うんかい]が{広:ひろ}がる
+㉓ [新雪:しんせつ]がつもる
+㉔ [注意:ちゅうい]する
+㉕ {本:ほん}の[売買:ばいばい]
+㉗ {漢字:かんじ}の[勉強:べんきょう]
+㉘ {校内:こうない}[放送:ほうそう]
+㉜ [写真:しゃしん]をとる
+㉝ [列車:れっしゃ]にのる
+㊳ [魚屋:さかなや]さん
+㊴ おもい[荷物:にもつ]
+㊶ にぎやかな[祭:まつ]り
+㊷ {天気:てんき}が[悪:わる]い
+㊸ お{茶:ちゃ}を[注:そそ]ぐ
+㊹ [暗:くら]いへや
+㊼ [軽:かる]いはこを{持:も}つ
+㊾ {本:ほん}を[返:かえ]す
+` },
+];
+const BUILTIN_TESTS = BUILTIN_TEST_CODES.map(b => {
+  const r = parseTestCode(b.code);
+  return { id: b.id, at: b.at, title: r.title, builtin: true, items: r.items.map((q, i) => ({ ...q, id: `${b.id}-${i}` })) };
+});
+const allTests = () => [...(DB.tests || []), ...BUILTIN_TESTS];
+
 const fmtDate = ms => { const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()}`; };
 const testProgress = t => t.items.filter(q => (DB.tstats[q.id] || {}).mastered).length;
 
 function renderTests(){
   const box = $("#t-list");
-  const tests = DB.tests || [];
+  const tests = allTests();
   if(!tests.length){
     box.innerHTML = `<p class="t-empty">まだ テストが ないよ。<br>したの「もんだいを とりこむ」から いれてね。</p>`;
     return;
   }
   box.innerHTML = tests.map(t => {
     const done = testProgress(t), all = t.items.length, clear = done === all;
+    const pos = (DB.tpos || {})[t.id] || 0;
     return `<div class="t-item ${clear ? "clear" : ""}">
-        <div class="t-head"><span class="t-title">${esc(t.title)}</span><span class="t-date">${fmtDate(t.at)} に とりこみ</span></div>
+        <div class="t-head"><span class="t-title">${esc(t.title)}</span><span class="t-date">${fmtDate(t.at)}${t.builtin ? "" : " に とりこみ"}</span></div>
         <div class="t-prog">
           <span class="bar"><i style="width:${done / all * 100}%"></i></span>
           <span>${clear ? "<b>ぜんぶ クリア！</b>" : `クリア <b>${done}</b> / ${all}もん`}</span>
         </div>
         <div class="t-btns">
-          <button class="btn t-start" type="button" data-id="${t.id}">ふくしゅう する ✏️</button>
-          <button class="btn ghost t-del" type="button" data-id="${t.id}">けす</button>
+          ${pos > 0
+            ? `<button class="btn t-start" type="button" data-id="${t.id}">つづきから ✏️<span class="t-sub">${pos + 1}もんめ から</span></button>
+               <button class="btn ghost t-restart" type="button" data-id="${t.id}">さいしょから</button>`
+            : `<button class="btn t-start" type="button" data-id="${t.id}">ふくしゅう する ✏️<span class="t-sub">ぜんぶで ${all}もん</span></button>`}
+          ${t.builtin ? "" : `<button class="btn ghost t-del" type="button" data-id="${t.id}">けす</button>`}
         </div>
       </div>`;
   }).join("");
@@ -2944,6 +2998,7 @@ function deleteTest(id){
   const t = (DB.tests || []).find(x => x.id === id);
   if(!t || !confirm(`「${t.title}」を けしますか？\nふくしゅうの きろくも きえます。`)) return;
   t.items.forEach(q => { delete DB.tstats[q.id]; });
+  if(DB.tpos) delete DB.tpos[id];
   DB.tests = DB.tests.filter(x => x.id !== id);
   save();
   renderTests();
@@ -2969,8 +3024,9 @@ $("#btn-tests-back").addEventListener("click", () => { seTap(); goHome(); });
 $("#t-copy").addEventListener("click", copyPrompt);
 $("#t-parse").addEventListener("click", () => { seTap(); previewTest(); });
 $("#t-list").addEventListener("click", e => {
-  const st = e.target.closest(".t-start"), del = e.target.closest(".t-del");
+  const st = e.target.closest(".t-start"), del = e.target.closest(".t-del"), re = e.target.closest(".t-restart");
   if(st){ seTap(); CUR_TEST = st.dataset.id; startQuiz(5); }
+  if(re){ seTap(); CUR_TEST = re.dataset.id; DB.tpos = DB.tpos || {}; DB.tpos[CUR_TEST] = 0; save(); startQuiz(5); }
   if(del){ seTap(); deleteTest(del.dataset.id); }
 });
 
