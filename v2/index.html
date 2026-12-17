@@ -987,11 +987,22 @@ body{
 #s-quiz.writing .ruby-toggle{ display: none; }
 .wpad{ display: flex; flex-direction: column; gap: 10px; }
 .wpad[hidden]{ display: none; }
+.wp-row{
+  display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 310px));
+  gap: 12px; justify-content: center;
+}
 .wp-box{
-  width: clamp(220px, min(76vw, 100dvh - 420px), 310px);
+  width: 100%;
   margin: 0 auto;
   touch-action: none; -webkit-user-select: none; user-select: none;
-  -webkit-touch-callout: none; cursor: crosshair;
+  -webkit-touch-callout: none; pointer-events: none;
+}
+.wp-box:only-child{ width: clamp(220px, min(76vw, 100dvh - 420px), 310px); }
+.wp-box.upcoming{ opacity: .5; }
+.wp-box.current{ pointer-events: auto; cursor: crosshair; }
+.wp-box.current:not(:only-child){
+  border-color: var(--pink-deep);
+  box-shadow: 0 6px 0 var(--pink-soft), 0 0 0 3px var(--pink-soft);
 }
 .wp-svg{ position: absolute; inset: 5%; width: 90%; height: 90%; z-index: 1; overflow: visible; }
 .wp-svg path{ fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 5.6; }
@@ -1053,29 +1064,102 @@ body{
 .t-btns .btn{ padding: 13px 12px; font-size: .92rem; }
 .t-btns .t-start{ flex: 2; }
 .t-btns .t-del{ flex: 1; }
-.t-steps{ margin: 0 0 12px; padding-left: 1.3em; font-size: .84rem; font-weight: 700; line-height: 1.7; color: var(--ink); }
-.t-steps li{ margin-bottom: 4px; }
-.t-note{ display: block; font-size: .76rem; color: var(--ink-soft); }
-.t-copy{ margin-bottom: 12px; }
-.t-input{
-  width: 100%; display: block; margin: 0 0 12px;
-  font-family: var(--f-body); font-size: .95rem; font-weight: 700; line-height: 1.7;
-  color: var(--ink); background: var(--milk); resize: vertical;
-  border: 3px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px;
-}
-.t-input:focus{ outline: none; border-color: var(--lav); }
-.t-prev{ margin-top: 14px; }
-.t-prev h3{ margin: 0 0 8px; font-size: .95rem; font-weight: 900; color: var(--mint-deep); }
-.t-prev ul{ list-style: none; margin: 0 0 12px; padding: 0; }
-.t-prev li{ padding: 6px 0; border-bottom: 1px dashed var(--line); font-weight: 700; line-height: 2.1; }
-.t-prev .t-no{ display: inline-block; min-width: 2em; color: var(--ink-soft); }
 .t-ans{
   display: inline-block; padding: 0 6px; margin: 0 2px; border-radius: 8px;
   background: var(--pink-soft); color: var(--pink-deep); font-family: var(--f-kanji); font-weight: 600;
 }
-.t-ans ruby rt, .t-prev ruby rt{ font-size: .6em; color: var(--ink-soft); }
-.t-err{ margin: 0 0 12px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--lav-soft); color: var(--lav-deep); font-size: .8rem; font-weight: 700; line-height: 1.7; }
-.t-err code{ font-family: inherit; word-break: break-all; }
+
+
+/* ============================================================
+   ver.2：パパママ ピックアップ
+   ============================================================ */
+.btn.pick{
+  background: linear-gradient(100deg, var(--lav) 0%, var(--mint) 100%);
+  box-shadow: 0 6px 0 var(--lav-deep), 0 12px 20px rgba(131,96,214,.24);
+}
+.btn.pick:active{ box-shadow: 0 2px 0 var(--lav-deep); }
+.btn:disabled{ opacity: .55; cursor: default; }
+.pk-lead{ margin: -4px 0 12px; font-size: .8rem; font-weight: 700; color: var(--ink-soft); }
+.pk-lead span{ color: var(--lav-deep); margin-left: 6px; }
+.pk-group + .pk-group{ margin-top: 18px; padding-top: 14px; border-top: 2px dashed var(--line); }
+.pk-head{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.pk-title{ font-weight: 900; font-size: .92rem; flex: 1; min-width: 10em; }
+.pk-all, .pk-none{
+  font-family: var(--f-body); font-weight: 900; font-size: .72rem;
+  border: none; border-radius: 999px; padding: 6px 12px; cursor: pointer;
+  background: var(--lav-soft); color: var(--lav-deep);
+}
+.pk-none{ background: var(--milk-deep); color: var(--ink-soft); }
+.pk-items{ display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.pk-item{ position: relative; cursor: pointer; }
+.pk-item input{ position: absolute; opacity: 0; pointer-events: none; }
+.pk-face{
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 8px 4px 9px; border-radius: 16px;
+  background: var(--milk); border: 3px solid var(--line);
+  transition: transform .12s cubic-bezier(.2,1.6,.4,1), background .15s ease, border-color .15s ease;
+}
+.pk-item:active .pk-face{ transform: scale(.96); }
+.pk-item input:focus-visible + .pk-face{ outline: 3px solid var(--lav); outline-offset: 2px; }
+.pk-item input:checked + .pk-face{ background: var(--lav-soft); border-color: var(--lav); box-shadow: 0 3px 0 var(--lav); }
+.pk-item input:checked + .pk-face::after{
+  content: "✓"; position: absolute; top: 4px; right: 8px;
+  font-weight: 900; font-size: .8rem; color: var(--lav-deep);
+}
+.pk-no{ font-size: .68rem; font-weight: 900; color: var(--ink-soft); }
+.pk-word{ font-family: var(--f-ud), var(--f-kanji); font-weight: 600; font-size: 1.5rem; line-height: 1.2; color: var(--ink); }
+.pk-yomi{ font-size: .66rem; font-weight: 900; color: var(--mint-deep); }
+
+.dr-card{ padding: 18px 16px 20px; }
+.dr-card .q-label{ margin-bottom: 10px; }
+.dr-dots{ display: flex; justify-content: center; gap: 6px; margin-bottom: 12px; }
+.dr-dots i{ width: 12px; height: 12px; border-radius: 50%; background: var(--milk-deep); border: 2px solid var(--line); }
+.dr-dots i.done{ background: var(--pink); border-color: var(--pink); }
+.dr-dots i.now{ background: var(--yellow); border-color: var(--yellow-deep); transform: scale(1.25); }
+.dr-row{
+  display: grid; grid-template-columns: repeat(var(--cols, 1), 1fr);
+  gap: 12px; justify-items: center;
+}
+.dr-cell{ width: 100%; display: flex; flex-direction: column; align-items: center; }
+.dr-masu{
+  width: 100%; max-width: 310px; margin: 0;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; cursor: crosshair;
+}
+.dr-svg{ position: absolute; inset: 5%; width: 90%; height: 90%; z-index: 1; overflow: visible; }
+.dr-svg path{ fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dr-model path{ stroke: var(--pink-soft); stroke-width: 5.6; opacity: 0; transition: opacity .2s ease; }
+.dr-row.show-model .dr-model path{ opacity: 1; }
+.dr-user path, .dr-live{ stroke: var(--ink); stroke-width: 5.2; }
+/* こたえあわせ の あとは じぶんの じを うすく して あかペンを みやすく */
+.dr-row.checked .dr-user path{ stroke: #C9B6C0; transition: stroke .3s ease; }
+/* あかペン：じぶんの じが すけて みえるように ほそめ・すこし すける */
+.dr-red path{ stroke: #E53950; stroke-width: 2.6; opacity: .9; }
+.dr-red path.off{ stroke-width: 4.2; animation: dr-off 1s ease-in-out infinite; }
+@keyframes dr-off{
+  0%,100%{ opacity: .95; }
+  50%    { opacity: .35; }
+}
+.dr-order path{ stroke: var(--lav-deep); stroke-width: 4.2; opacity: .85; }
+.dr-order text{
+  font-family: var(--f-body); font-weight: 900; font-size: 6.5px;
+  fill: var(--lav-deep); paint-order: stroke; stroke: #fff; stroke-width: 2.2px;
+}
+.dr-note{
+  margin: 8px 0 0; min-height: 1.4em; text-align: center;
+  font-size: .78rem; font-weight: 700; line-height: 1.6; color: var(--lav-deep);
+}
+.dr-note b{ font-size: 1.05em; }
+.dr-note .ok{ color: var(--mint-deep); }
+#dr-model.on{ background: var(--pink-soft); color: var(--pink-deep); box-shadow: 0 2px 0 var(--pink); }
+.dr-done-words{ margin: 6px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.dr-done-words span{
+  font-family: var(--f-ud), var(--f-kanji); font-weight: 600; font-size: 1.6rem;
+  padding: 4px 12px; border-radius: 14px; background: var(--lav-soft); color: var(--lav-deep);
+}
+@media (prefers-reduced-motion: reduce){
+  .dr-red path.off{ animation: none; }
+}
 
 @media (prefers-reduced-motion: reduce){
   .buddy .b-body, .buddy .b-eyes, .gift-stage, .kira-shine, .tap-hint{ animation: none !important; }
@@ -1137,6 +1221,9 @@ body{
     <button class="btn tests" id="btn-tests" type="button">
       <span class="lv-tag">がっこうの テスト</span>テストの ふくしゅう 📝
     </button>
+    <button class="btn pick" id="btn-pick" type="button">
+      <span class="lv-tag">パパママ ピックアップ</span>10かい かいて なおそう ✍️
+    </button>
     <button class="btn test" id="btn-test" type="button">
       <span class="lv-tag">かんじテスト</span>テストべんきょう
     </button>
@@ -1174,16 +1261,7 @@ body{
 
     <!-- レベル3：ゆびで かく -->
     <div class="wpad" id="q-write" hidden>
-      <div class="masu wp-box" id="wp-box">
-        <svg class="wp-svg" id="wp-svg" viewBox="0 0 109 109" aria-hidden="true">
-          <g class="wp-hint" id="wp-hint"></g>
-          <g class="wp-done" id="wp-done"></g>
-          <path class="wp-live" id="wp-live" d=""/>
-        </svg>
-        <svg class="wp-maru" id="wp-maru" viewBox="0 0 100 100" aria-hidden="true">
-          <path pathLength="1" d="M50 8 C78 8 94 28 92 52 C90 78 68 94 46 92 C22 90 6 70 9 46 C12 24 32 10 56 12 C70 14 80 20 86 30"/>
-        </svg>
-      </div>
+      <div class="wp-row" id="wp-row"></div>
       <p class="wp-status" id="wp-status" aria-live="polite"></p>
       <div class="btn-row">
         <button class="btn ghost" id="wp-hint-btn" type="button">💡 ヒント</button>
@@ -1246,19 +1324,55 @@ body{
       <div id="t-list"></div>
     </div>
 
-    <div class="card">
-      <h2 class="card-title"><span class="dot" style="background:var(--yellow);box-shadow:0 0 0 4px var(--yellow-soft)"></span>もんだいを とりこむ（おうちの かたへ）</h2>
-      <ol class="t-steps">
-        <li>テストの写真を Claude に送り、下の「頼む文章」をいっしょに送ってください。<span class="t-note">名前の部分は隠しても大丈夫です。</span></li>
-        <li>Claude が作った「取り込みコード」を、下の欄に貼りつけて「よみこむ」を押します。</li>
-      </ol>
-      <button class="btn ghost t-copy" id="t-copy" type="button">📋 頼む文章を コピー</button>
-      <textarea class="t-input" id="t-input" rows="7" spellcheck="false" placeholder="# 3年 9・10月の漢字のたしかめ&#10;⑳ [空港:くうこう]に{向:む}かう&#10;㊶ にぎやかな[祭:まつ]り"></textarea>
-      <button class="btn mint" id="t-parse" type="button">よみこむ</button>
-      <div id="t-preview"></div>
+    <button class="btn ghost" id="btn-tests-back">ホームに もどる</button>
+  </section>
+
+  <!-- ========== パパママ ピックアップ（ことばを えらぶ） ========== -->
+  <section class="screen" id="s-pick">
+    <div class="logo">
+      <h1>パパママ<br>ピックアップ</h1>
+      <p class="sub">えらんだ ことばを 10かいずつ かこう</p>
     </div>
 
-    <button class="btn ghost" id="btn-tests-back">ホームに もどる</button>
+    <div class="card">
+      <h2 class="card-title"><span class="dot" style="background:var(--lav);box-shadow:0 0 0 4px var(--lav-soft)"></span>れんしゅうする ことば</h2>
+      <p class="pk-lead">おうちの かたが えらんでね。<span id="pk-count"></span></p>
+      <div id="pk-list"></div>
+    </div>
+
+    <button class="btn pick" id="pk-start" type="button">ことばを えらんでね</button>
+    <button class="btn ghost" id="pk-restart" type="button" hidden>さいしょから</button>
+    <button class="btn ghost" id="btn-pick-back" type="button">ホームに もどる</button>
+  </section>
+
+  <!-- ========== 10かい れんしゅう ========== -->
+  <section class="screen" id="s-drill">
+    <div class="quiz-top">
+      <span class="q-count" id="dr-count"></span>
+      <span class="bar"><i id="dr-bar"></i></span>
+    </div>
+
+    <div class="q-card dr-card">
+      <span class="q-label" id="dr-label"></span>
+      <div class="dr-dots" id="dr-dots" aria-hidden="true"></div>
+      <p class="q-sentence" id="dr-sentence"></p>
+    </div>
+
+    <div class="buddy-row">
+      <div class="buddy" id="drill-buddy" aria-hidden="true"></div>
+      <p class="buddy-say" id="drill-say" aria-live="polite"></p>
+    </div>
+
+    <div class="dr-row" id="dr-row"></div>
+    <p class="wp-status" id="dr-status" aria-live="polite"></p>
+
+    <div class="btn-row">
+      <button class="btn ghost" id="dr-model" type="button">👀 おてほん</button>
+      <button class="btn ghost" id="dr-order" type="button">✏️ かきじゅん</button>
+      <button class="btn ghost" id="dr-clear" type="button">けす</button>
+    </div>
+    <button class="btn" id="dr-check" type="button">かけた！</button>
+    <button class="btn ghost" id="dr-quit" type="button">やめて もどる</button>
   </section>
 
   <!-- ========== ごほうびコレクション ========== -->
@@ -1717,7 +1831,7 @@ const STAMP_SVGS = [
 /* ver.2 も おなじ キーを つかい、ver.1 の スタンプ・せいせきを そのまま ひきつぐ。
    kira（キラカードの ばんごう）は ver.2 で ふえた こうもく。ver.1 は むしするだけなので こわれない */
 const KEY = "hanamaru-kanji-v1";
-const blankSave = () => ({ stats:{}, wstats:{}, stamps:0, clears:0, furigana:true, grade:"all", kira:[], hstats:{}, tests:[], tstats:{}, tpos:{} });
+const blankSave = () => ({ stats:{}, wstats:{}, stamps:0, clears:0, furigana:true, grade:"all", kira:[], hstats:{}, tests:[], tstats:{}, tpos:{}, pick:[], ppos:null });
 
 function load(){
   try{
@@ -2535,7 +2649,7 @@ const strokeObserver = ("IntersectionObserver" in window) ? new IntersectionObse
 const WRITE_SET = 5;        // かくのは じかんが かかるので 1セット 5もん
 const STROKE_OK = 17;       // おてほんとの へいきんの ずれ（マスの 1辺 = 109）
 const NS_SVG = "http://www.w3.org/2000/svg";
-const W = { q: null, tpl: [], at: 0, miss: 0, strokeMiss: 0, hints: 0, pts: null, pid: null, done: true, token: 0, lastBad: false };
+const W = { q: null, cells: [], cell: null, tpl: [], at: 0, miss: 0, strokeMiss: 0, hints: 0, pts: null, pid: null, done: true, token: 0, lastBad: false };
 
 function hstatOf(k){
   DB.hstats = DB.hstats || {};
@@ -2576,26 +2690,46 @@ function updateWriteStatus(){
   $("#wp-status").innerHTML = `${which}<b>${W.at + 1}</b>かくめ を かいてね（ぜんぶで ${W.tpl.length}かく）`;
 }
 
-/* 1もんの はじめ。こたえが 2もじ いじょう（テストの じゅくご）なら 1もじずつ かく */
+/* こたえの もじ ごとに マスを ならべる */
 function startWriting(q){
   W.q = q;
   W.chars = q.a ? Array.from(q.a) : [q.k];
   W.ci = 0;
   W.charOk = [];
+  const row = $("#wp-row");
+  row.style.setProperty("--cols", Math.min(W.chars.length, 2));
+  row.innerHTML = W.chars.map(() => `
+    <div class="masu wp-box upcoming">
+      <svg class="wp-svg" viewBox="0 0 109 109" aria-hidden="true">
+        <g class="wp-hint"></g>
+        <g class="wp-done"></g>
+        <path class="wp-live" d=""/>
+      </svg>
+      <svg class="wp-maru" viewBox="0 0 100 100" aria-hidden="true">
+        <path pathLength="1" d="${WRITE_MARU}"/>
+      </svg>
+    </div>`).join("");
+  W.cells = Array.from(row.children, box => ({
+    box,
+    svg: box.querySelector(".wp-svg"),
+    hint: box.querySelector(".wp-hint"),
+    done: box.querySelector(".wp-done"),
+    live: box.querySelector(".wp-live"),
+    maru: box.querySelector(".wp-maru")
+  }));
   startChar();
 }
 
 async function startChar(){
   const token = ++W.token;
   const q = W.q, k = W.chars[W.ci];
+  W.cell = W.cells[W.ci];
+  const { box, hint } = W.cell;
+  box.classList.replace("upcoming", "current");
   Object.assign(W, { tpl: [], at: 0, miss: 0, strokeMiss: 0, hints: 0, pts: null, pid: null, done: false, lastBad: false });
   $("#q-choices").hidden = true;
   $("#q-choices").innerHTML = "";
   $("#q-write").hidden = false;
-  $("#wp-hint").innerHTML = "";
-  $("#wp-done").innerHTML = "";
-  $("#wp-live").setAttribute("d", "");
-  $("#wp-box").classList.remove("good");
   $("#wp-status").textContent = "じゅんびちゅう…";
   setWriteBtns(false);
   if(W.chars.length > 1){
@@ -2610,6 +2744,7 @@ async function startChar(){
   if(token !== W.token) return;
   if(!data){
     W.done = true;
+    box.classList.remove("current");
     if(LEVEL === 4){
       // おてほんが よめない（オフラインなど）ときは えらぶ もんだいに きりかえる
       $("#q-write").hidden = true;
@@ -2627,7 +2762,6 @@ async function startChar(){
     }
     return;
   }
-  const hint = $("#wp-hint");
   hint.innerHTML = data.strokes.map(d => `<path d="${d}"/>`).join("");
   W.tpl = Array.from(hint.children).map(p => {
     const len = p.getTotalLength();
@@ -2639,7 +2773,7 @@ async function startChar(){
 }
 
 function wpPoint(e){
-  const svg = $("#wp-svg");
+  const { svg } = W.cell;
   const p = svg.createSVGPoint();
   p.x = e.clientX; p.y = e.clientY;
   const r = p.matrixTransform(svg.getScreenCTM().inverse());
@@ -2647,17 +2781,18 @@ function wpPoint(e){
 }
 function drawLive(){
   const pts = W.pts;
-  if(!pts || !pts.length){ $("#wp-live").setAttribute("d", ""); return; }
+  const { live } = W.cell;
+  if(!pts || !pts.length){ live.setAttribute("d", ""); return; }
   let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
   if(pts.length === 1) d += " l0.01 0";
   for(let i = 1; i < pts.length; i++) d += ` L${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)}`;
-  $("#wp-live").setAttribute("d", d);
+  live.setAttribute("d", d);
 }
 
 function drawDoneStroke(t, dur = 180, delay = 0){
   const p = document.createElementNS(NS_SVG, "path");
   p.setAttribute("d", t.d);
-  $("#wp-done").appendChild(p);
+  W.cell.done.appendChild(p);
   if(!reduceMotion()){
     p.style.strokeDasharray = t.len;
     p.animate([{ strokeDashoffset: t.len, opacity: 0 }, { opacity: 1, offset: .02 }, { strokeDashoffset: 0, opacity: 1 }],
@@ -2670,12 +2805,13 @@ function finishStroke(){
   W.pts = null; W.pid = null;
   if(!pts || W.done) return;
   const t = W.tpl[W.at];
+  const { live } = W.cell;
   const s = strokeScore(pts, t);
   if(s.ulen < 2 && t.len >= 18){ drawLive(); return; }   // ちょんと さわった だけ は むし
 
   if(strokeOK(s, t)){
     drawDoneStroke(t);
-    $("#wp-live").setAttribute("d", "");
+    live.setAttribute("d", "");
     t.el.classList.remove("show");
     tone({ freq: 523.25 * Math.pow(2, Math.min(W.at, 12) / 12), dur: 0.1, type: "sine", vol: 0.12 });
     W.at++; W.strokeMiss = 0;
@@ -2690,7 +2826,6 @@ function finishStroke(){
   if(s.rev < STROKE_OK) msg = "かく むきが ぎゃくだよ";
   else if(W.tpl.some((o, i) => i > W.at && strokeOK(strokeScore(pts, o), o))) msg = "かきじゅんが ちがうよ";
   W.miss++; W.strokeMiss++; W.lastBad = true;
-  const live = $("#wp-live");
   live.classList.add("bad");
   setTimeout(() => { live.classList.remove("bad"); if(!W.pts) live.setAttribute("d", ""); }, 420);
   tone({ freq: 330, slideTo: 260, dur: 0.14, type: "triangle", vol: 0.12 });
@@ -2709,6 +2844,8 @@ function showHint(){
 function giveUp(){
   if(W.done) return;
   W.done = true;
+  W.pts = null; W.pid = null;
+  drawLive();
   setWriteBtns(false);
   const token = W.token;
   buddy("quiz-buddy", "", "いっしょに かきじゅんを みよう");
@@ -2725,6 +2862,7 @@ function giveUp(){
 
 function completeWriting(gaveUp){
   W.done = true;
+  W.cell.box.classList.remove("current");
   setWriteBtns(false);
   const q = W.q, token = W.token, k = W.chars[W.ci];
   const charOk = !gaveUp && (W.miss + W.hints * 2) <= 3;
@@ -2769,7 +2907,7 @@ function completeWriting(gaveUp){
 
   $("#wp-status").textContent = ok ? "かけたね！" : "つぎは できるよ！";
   if(ok){
-    $("#wp-box").classList.add("good");
+    W.cells.forEach(({ box }) => box.classList.add("good"));
     seCorrect();
     react(true, q.a || q.k);
   }else{
@@ -2786,7 +2924,7 @@ function completeWriting(gaveUp){
 }
 
 /* かけた ときの「はなまる」：まんなかの まると、まわりの はなびらを ひとふでで かく */
-(function makeHanamaru(){
+const WRITE_MARU = (function makeHanamaru(){
   const C = 50, P = [];
   // まんなかの まる（すこし うずまき）
   for(let i = 0; i <= 80; i++){
@@ -2801,13 +2939,15 @@ function completeWriting(gaveUp){
     const th = -Math.PI / 2 + t - BACK * Math.sin(N * t);
     P.push([C + r * Math.cos(th), C + r * Math.sin(th)]);
   }
-  $("#wp-maru path").setAttribute("d", "M" + P.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L"));
+  return "M" + P.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
 })();
 
 (function bindWritePad(){
-  const box = $("#wp-box");
-  box.addEventListener("pointerdown", e => {
+  const row = $("#wp-row");
+  row.addEventListener("pointerdown", e => {
     if(W.done || !W.tpl.length || W.pts) return;
+    const { box } = W.cell;
+    if(!box.contains(e.target)) return;
     if(e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault();
     try{ box.setPointerCapture(e.pointerId); }catch(err){}
@@ -2815,7 +2955,7 @@ function completeWriting(gaveUp){
     W.pts = [wpPoint(e)];
     drawLive();
   });
-  box.addEventListener("pointermove", e => {
+  row.addEventListener("pointermove", e => {
     if(!W.pts || e.pointerId !== W.pid) return;
     e.preventDefault();
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
@@ -2823,8 +2963,8 @@ function completeWriting(gaveUp){
     drawLive();
   });
   const end = e => { if(e.pointerId === W.pid) finishStroke(); };
-  box.addEventListener("pointerup", end);
-  box.addEventListener("pointercancel", end);
+  row.addEventListener("pointerup", end);
+  row.addEventListener("pointercancel", end);
   $("#wp-hint-btn").addEventListener("click", () => {
     if(W.done) return;
     seTap();
@@ -2843,24 +2983,7 @@ function completeWriting(gaveUp){
      ㊶ にぎやかな[祭:まつ]り            … おくりがなは [] の そと
    ============================================================ */
 const TEST_CLEAR = 2;       // 2かい つづけて かけたら その もんだいは クリア
-let CUR_TEST = null, pendingTest = null;
-
-const TEST_PROMPT = `この漢字テストの写真から、まちがえた問題（赤いレ点や×の問題）だけを「はなまるかんじ」の取り込みコードにしてください。
-
-形式：
-・1行目は「# テストの名前」
-・そのあと 1行に1問。問題番号は行の先頭に付けてよい
-・答えの漢字は [漢字:よみ] で囲む（よみはひらがな）
-・送りがなは [ ] の外に書く
-・答え以外の漢字にふりがなを付けるときは {漢字:よみ}
-・テストには正解が書かれていないので、よみと文から正しい漢字を判断する
-
-例：
-# 3年 9・10月の漢字のたしかめ
-⑳ [空港:くうこう]に{向:む}かう
-㊶ にぎやかな[祭:まつ]り
-
-取り込みコードだけを、コードブロックで出力してください。`;
+let CUR_TEST = null;
 
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const rubyfy = t => esc(t).replace(/[{｛]([^}｝:：]+)[:：]([^}｝]+)[}｝]/g, "<ruby>$1<rt>$2</rt></ruby>");
@@ -2935,7 +3058,7 @@ function renderTests(){
   const box = $("#t-list");
   const tests = allTests();
   if(!tests.length){
-    box.innerHTML = `<p class="t-empty">まだ テストが ないよ。<br>したの「もんだいを とりこむ」から いれてね。</p>`;
+    box.innerHTML = `<p class="t-empty">まだ テストが ないよ。</p>`;
     return;
   }
   box.innerHTML = tests.map(t => {
@@ -2958,42 +3081,6 @@ function renderTests(){
   }).join("");
 }
 
-function previewTest(){
-  const r = parseTestCode($("#t-input").value);
-  pendingTest = r.items.length ? r : null;
-  const box = $("#t-preview");
-  if(!r.items.length){
-    box.innerHTML = `<div class="t-prev"><p class="t-err">よみこめる もんだいが なかったよ。<br>こたえの かんじを [漢字:よみ] の かたちで かこんでね。</p></div>`;
-    return;
-  }
-  box.innerHTML = `<div class="t-prev">
-      <h3>${esc(r.title || "なまえの ない テスト")}：${r.items.length}もん よみこめたよ</h3>
-      <ul>${r.items.map(q => `<li><span class="t-no">${esc(q.no)}</span>${q.pre}<span class="t-ans"><ruby>${esc(q.a)}<rt>${q.yomi}</rt></ruby></span>${q.post}</li>`).join("")}</ul>
-      ${r.errors.length ? `<p class="t-err">よみこめなかった ぎょう（${r.errors.length}）：<br>${r.errors.map(l => `<code>${esc(l)}</code>`).join("<br>")}</p>` : ""}
-      <button class="btn" id="t-save" type="button">これで とりこむ</button>
-    </div>`;
-  $("#t-save").addEventListener("click", saveTest);
-}
-
-function saveTest(){
-  if(!pendingTest) return;
-  const id = "t" + Date.now().toString(36);
-  const at = Date.now();
-  DB.tests = DB.tests || [];
-  DB.tests.unshift({
-    id, at,
-    title: pendingTest.title || `テスト（${fmtDate(at)}）`,
-    items: pendingTest.items.map((q, i) => ({ ...q, id: `${id}-${i}` })),
-  });
-  save();
-  pendingTest = null;
-  $("#t-input").value = "";
-  $("#t-preview").innerHTML = "";
-  seCorrect();
-  renderTests();
-  $("#t-list").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
-}
-
 function deleteTest(id){
   const t = (DB.tests || []).find(x => x.id === id);
   if(!t || !confirm(`「${t.title}」を けしますか？\nふくしゅうの きろくも きえます。`)) return;
@@ -3004,31 +3091,365 @@ function deleteTest(id){
   renderTests();
 }
 
-async function copyPrompt(){
-  const b = $("#t-copy");
-  try{
-    await navigator.clipboard.writeText(TEST_PROMPT);
-  }catch(e){
-    // クリップボードが つかえない ときは にゅうりょくらんに いれて えらんで おく
-    const ta = $("#t-input");
-    ta.value = TEST_PROMPT; ta.focus(); ta.select();
-    try{ document.execCommand("copy"); }catch(_){}
-  }
-  seTap();
-  b.textContent = "✅ コピーしました";
-  setTimeout(() => { b.textContent = "📋 頼む文章を コピー"; }, 2000);
-}
-
 $("#btn-tests").addEventListener("click", () => { seTap(); renderTests(); show("s-tests"); });
 $("#btn-tests-back").addEventListener("click", () => { seTap(); goHome(); });
-$("#t-copy").addEventListener("click", copyPrompt);
-$("#t-parse").addEventListener("click", () => { seTap(); previewTest(); });
 $("#t-list").addEventListener("click", e => {
   const st = e.target.closest(".t-start"), del = e.target.closest(".t-del"), re = e.target.closest(".t-restart");
   if(st){ seTap(); CUR_TEST = st.dataset.id; startQuiz(5); }
   if(re){ seTap(); CUR_TEST = re.dataset.id; DB.tpos = DB.tpos || {}; DB.tpos[CUR_TEST] = 0; save(); startQuiz(5); }
   if(del){ seTap(); deleteTest(del.dataset.id); }
 });
+
+/* ============================================================
+   ver.2-7. パパママ ピックアップ（えらんだ ことばを 10かいずつ かく）
+   1かくずつ なおさずに じぶんの じを そのまま かかせて、「かけた！」で
+   あかペンの ただしい じを かさねる。ずれた かくは ぴかぴか ひからせる。
+   ノートで まちがえた じのまま 10かい かいて おぼえて しまうのを ふせぐ ための れんしゅう。
+   ============================================================ */
+const DRILL_REPS = 10;      // 1つの ことばを かく かいすう
+const DRILL_OFF  = 15;      // おてほんの かくと この いじょう ずれていたら「ずれ」（マスの 1辺 = 109）
+const D = { words: [], wi: 0, rep: 0, cells: [], checked: false, model: false, good: 0, total: 0 };
+
+/* えらべる ことば（テストの まちがえた もんだい） */
+const pickables = () => allTests().map(t => ({ test: t, items: t.items }));
+const pickSig = () => (DB.pick || []).join(",");
+
+function pickedItems(){
+  const want = new Set(DB.pick || []);
+  const out = [];
+  allTests().forEach(t => t.items.forEach(q => { if(want.has(q.id)) out.push(q); }));
+  return out;
+}
+
+function drillPos(){
+  const p = DB.ppos;
+  return (p && p.sig === pickSig()) ? p : { sig: pickSig(), wi: 0, rep: 0, good: 0, total: 0 };
+}
+
+function renderPick(){
+  const box = $("#pk-list");
+  const groups = pickables();
+  const want = new Set(DB.pick || []);
+  box.innerHTML = groups.length ? groups.map(g => `
+      <div class="pk-group">
+        <div class="pk-head">
+          <span class="pk-title">${esc(g.test.title)}</span>
+          <button class="pk-all" type="button" data-test="${g.test.id}">ぜんぶ えらぶ</button>
+          <button class="pk-none" type="button" data-test="${g.test.id}">はずす</button>
+        </div>
+        <div class="pk-items">
+          ${g.items.map(q => `
+            <label class="pk-item">
+              <input type="checkbox" value="${q.id}" ${want.has(q.id) ? "checked" : ""}>
+              <span class="pk-face">
+                <span class="pk-no">${esc(q.no)}</span>
+                <span class="pk-word">${esc(q.a)}</span>
+                <span class="pk-yomi">${q.yomi}</span>
+              </span>
+            </label>`).join("")}
+        </div>
+      </div>`).join("")
+    : `<p class="t-empty">まだ ことばが ないよ。</p>`;
+  updatePickButtons();
+}
+
+function updatePickButtons(){
+  const n = pickedItems().length;
+  const pos = drillPos();
+  const resume = n && (pos.wi > 0 || pos.rep > 0) && pos.wi < n;
+  const st = $("#pk-start");
+  st.disabled = !n;
+  st.innerHTML = !n ? "ことばを えらんでね"
+    : resume ? `つづきから ✏️<span class="t-sub">ことば ${pos.wi + 1} / ${n}・${pos.rep + 1}かいめ から</span>`
+             : `えらんだ ${n}この ことばを かく ✏️<span class="t-sub">1つの ことばを ${DRILL_REPS}かいずつ</span>`;
+  $("#pk-restart").hidden = !resume;
+  $("#pk-count").textContent = n ? `${n}こ えらんでいます` : "";
+}
+
+function savePick(){
+  const ids = [];
+  $$("#pk-list input[type=checkbox]").forEach(c => { if(c.checked) ids.push(c.value); });
+  DB.pick = ids;
+  save();
+  updatePickButtons();
+}
+
+/* ---------- れんしゅう ---------- */
+function startDrill(fromStart){
+  D.words = pickedItems();
+  if(!D.words.length) return;
+  if(fromStart) DB.ppos = null;
+  const pos = drillPos();
+  Object.assign(D, { wi: Math.min(pos.wi, D.words.length - 1), rep: pos.rep, good: pos.good || 0, total: pos.total || 0 });
+  LEVEL = 6;
+  show("s-drill");
+  renderDrill();
+}
+
+function saveDrillPos(){
+  DB.ppos = { sig: pickSig(), wi: D.wi, rep: D.rep, good: D.good, total: D.total };
+  save();
+}
+
+function renderDrill(){
+  const w = D.words[D.wi];
+  const chars = Array.from(w.a);
+  D.checked = false;
+  D.model = false;
+  clearTimeout(orderTimer);
+  $("#dr-model").classList.remove("on");
+
+  $("#dr-count").textContent = `ことば ${D.wi + 1} / ${D.words.length}`;
+  $("#dr-bar").style.width = ((D.wi * DRILL_REPS + D.rep) / (D.words.length * DRILL_REPS) * 100) + "%";
+  $("#dr-label").textContent = `${w.no ? w.no + " " : ""}${D.rep + 1}かいめ / ${DRILL_REPS}かい`;
+  $("#dr-dots").innerHTML = Array.from({ length: DRILL_REPS }, (_, i) =>
+    `<i class="${i < D.rep ? "done" : i === D.rep ? "now" : ""}"></i>`).join("");
+  $("#dr-sentence").innerHTML =
+    w.pre +
+    `<span class="blankwrap"><span class="yomi">${w.yomi}</span><span class="brow">` +
+    chars.map(() => `<span class="blank waiting">?</span>`).join("") +
+    `</span></span>` + w.post;
+
+  const row = $("#dr-row");
+  row.style.setProperty("--cols", Math.min(chars.length, 2));
+  row.classList.remove("checked", "show-model");
+  row.innerHTML = chars.map((k, i) => `
+    <div class="dr-cell">
+      <div class="masu dr-masu" data-i="${i}">
+        <svg class="dr-svg" viewBox="0 0 109 109" aria-hidden="true">
+          <g class="dr-model"></g><g class="dr-user"></g><g class="dr-red"></g><g class="dr-order"></g>
+          <path class="dr-live" d=""/>
+        </svg>
+      </div>
+      <p class="dr-note" aria-live="polite"></p>
+    </div>`).join("");
+
+  D.cells = chars.map((k, i) => {
+    const el = row.children[i];
+    const cell = { k, el, masu: el.querySelector(".dr-masu"), svg: el.querySelector("svg"), strokes: [], live: null, pid: null, data: null };
+    bindDrillCell(cell);
+    loadStrokes(k).then(data => {
+      cell.data = data;
+      if(data) cell.svg.querySelector(".dr-model").innerHTML = data.strokes.map(d => `<path d="${d}"/>`).join("");
+    });
+    return cell;
+  });
+
+  $("#dr-status").textContent = chars.length > 1 ? "マスに じぶんで かいてね（ひだりから じゅんばんに）" : "マスに じぶんで かいてね";
+  $("#dr-check").textContent = "かけた！";
+  $("#dr-check").disabled = true;
+  $("#dr-clear").disabled = false;
+  $("#dr-model").disabled = false;
+  buddy("drill-buddy", "", D.rep === 0 ? "わからない ときは 👀おてほん を みてね" : pick(["ゆっくり ていねいに", "とめ・はね・はらい に きを つけて", "あかペンと おなじに なるかな？"]));
+}
+
+function cellPoint(cell, e){
+  const p = cell.svg.createSVGPoint();
+  p.x = e.clientX; p.y = e.clientY;
+  const r = p.matrixTransform(cell.svg.getScreenCTM().inverse());
+  return { x: r.x, y: r.y };
+}
+const ptsToD = pts => {
+  let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  if(pts.length === 1) d += " l0.01 0";
+  for(let i = 1; i < pts.length; i++) d += ` L${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)}`;
+  return d;
+};
+
+function bindDrillCell(cell){
+  const m = cell.masu, live = cell.svg.querySelector(".dr-live");
+  m.addEventListener("pointerdown", e => {
+    if(D.checked || cell.live) return;
+    if(e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    try{ m.setPointerCapture(e.pointerId); }catch(err){}
+    cell.pid = e.pointerId;
+    cell.live = [cellPoint(cell, e)];
+    live.setAttribute("d", ptsToD(cell.live));
+  });
+  m.addEventListener("pointermove", e => {
+    if(!cell.live || e.pointerId !== cell.pid) return;
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    (evs.length ? evs : [e]).forEach(ev => cell.live.push(cellPoint(cell, ev)));
+    live.setAttribute("d", ptsToD(cell.live));
+  });
+  const end = e => {
+    if(!cell.live || e.pointerId !== cell.pid) return;
+    const pts = cell.live;
+    cell.live = null; cell.pid = null;
+    live.setAttribute("d", "");
+    cell.strokes.push(pts);
+    const p = document.createElementNS(NS_SVG, "path");
+    p.setAttribute("d", ptsToD(pts));
+    cell.svg.querySelector(".dr-user").appendChild(p);
+    $("#dr-check").disabled = false;
+  };
+  m.addEventListener("pointerup", end);
+  m.addEventListener("pointercancel", end);
+}
+
+function clearDrill(){
+  if(D.checked) return;
+  D.cells.forEach(c => { c.strokes = []; c.svg.querySelector(".dr-user").innerHTML = ""; });
+  $("#dr-check").disabled = true;
+}
+
+function toggleModel(){
+  if(D.checked) return;
+  D.model = !D.model;
+  $("#dr-model").classList.toggle("on", D.model);
+  $("#dr-row").classList.toggle("show-model", D.model);
+}
+
+/* ボタンを おした ときだけ かきじゅんを みせる（1もじめ → 2もじめ の じゅんに 1かくずつ） */
+let orderTimer = null;
+function playOrder(){
+  if(D.cells.some(c => !c.data)){ $("#dr-status").textContent = "おてほんを よみこみちゅう…もういちど おしてね"; return; }
+  clearTimeout(orderTimer);
+  const groups = D.cells.map(c => c.svg.querySelector(".dr-order"));
+  groups.forEach(g => { g.getAnimations({ subtree: true }).forEach(a => a.cancel()); g.innerHTML = ""; g.style.opacity = 1; });
+  let t = 150;
+  D.cells.forEach((cell, ci) => {
+    const g = groups[ci];
+    g.innerHTML =
+      cell.data.strokes.map(d => `<path d="${d}"/>`).join("") +
+      cell.data.nums.map(n => `<text x="${n.x}" y="${n.y}">${n.n}</text>`).join("");
+    const paths = Array.from(g.querySelectorAll("path")), nums = Array.from(g.querySelectorAll("text"));
+    paths.forEach((p, i) => {
+      const len = p.getTotalLength(), dur = reduceMotion() ? 0 : 200 + len * 5;
+      p.style.strokeDasharray = len;
+      p.animate([{ strokeDashoffset: len, opacity: 0 }, { opacity: 1, offset: .02 }, { strokeDashoffset: 0, opacity: 1 }],
+                { duration: dur, delay: t, easing: "ease-in-out", fill: "both" });
+      if(nums[i]) nums[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: t, fill: "both" });
+      t += dur + (reduceMotion() ? 0 : 120);
+    });
+    t += reduceMotion() ? 0 : 250;   // つぎの もじの まえに ひと やすみ
+  });
+  // みおわったら すこし のこして きえる
+  orderTimer = setTimeout(() => {
+    groups.forEach(g => g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: "forwards" })
+      .finished.then(() => { g.innerHTML = ""; g.style.opacity = 1; }).catch(() => {}));
+  }, t + 1500);
+}
+
+/* おてほんの 1かくに いちばん ちかい じぶんの かくとの ずれ */
+function nearestGap(tpl, users){
+  let best = Infinity;
+  users.forEach(u => {
+    const r = resample(u);
+    best = Math.min(best, avgDist(r, tpl), avgDist(r.slice().reverse(), tpl));
+  });
+  return best;
+}
+
+function checkDrill(){
+  if(D.checked) return;
+  if(D.cells.some(c => !c.data)){
+    $("#dr-status").textContent = "おてほんを よみこみちゅう…もういちど おしてね";
+    return;
+  }
+  D.checked = true;
+  D.model = false;
+  $("#dr-row").classList.remove("show-model");
+  $("#dr-model").classList.remove("on");
+  $("#dr-check").disabled = true;
+  $("#dr-clear").disabled = true;
+  $("#dr-model").disabled = true;
+  $("#dr-row").classList.add("checked");
+  // ぶんの なかの マスにも こたえを いれる
+  $$("#dr-sentence .blank").forEach((b, i) => { b.textContent = D.cells[i].k; b.classList.remove("waiting"); b.classList.add("done"); });
+
+  let allGood = true, maxT = 0;
+  D.cells.forEach(cell => {
+    const red = cell.svg.querySelector(".dr-red");
+    red.innerHTML = cell.data.strokes.map(d => `<path d="${d}"/>`).join("");
+    const paths = Array.from(red.children);
+    const offs = [];
+    let t = 150;
+    paths.forEach((p, i) => {
+      const len = p.getTotalLength();
+      const tpl = Array.from({ length: 32 }, (_, j) => { const q = p.getPointAtLength(len * j / 31); return { x: q.x, y: q.y }; });
+      const off = nearestGap(tpl, cell.strokes) > DRILL_OFF;
+      if(off) offs.push(i);
+      if(!reduceMotion()){
+        // せんせいが あかペンで かくように 1かくずつ
+        p.style.strokeDasharray = len;
+        const dur = 110 + len * 1.6;
+        p.animate([{ strokeDashoffset: len, opacity: 0 }, { opacity: 1, offset: .02 }, { strokeDashoffset: 0, opacity: 1 }],
+                  { duration: dur, delay: t, easing: "ease-out", fill: "both" });
+        t += dur + 30;
+      }
+      if(off) setTimeout(() => p.classList.add("off"), reduceMotion() ? 0 : t);
+    });
+    maxT = Math.max(maxT, t);
+
+    const want = paths.length, got = cell.strokes.length;
+    const good = got === want && !offs.length;
+    if(!good) allGood = false;
+    cell.el.querySelector(".dr-note").innerHTML = good
+      ? `<b class="ok">✨ きれいに かけたね</b>`
+      : [got !== want ? `かいた かず <b>${got}</b>かく ／ ただしくは <b>${want}</b>かく` : "",
+         offs.length ? `ひかっている <b>${offs.length}</b>かくが ずれているよ` : ""].filter(Boolean).join("<br>");
+  });
+
+  D.total++;
+  if(allGood) D.good++;
+  setTimeout(() => {
+    if(!D.checked) return;
+    if(allGood){ seCorrect(); buddy("drill-buddy", "happy", pick(["じょうず！ あかペンと ぴったり", "はなまる！", "きれいな じだね！"]), "yes"); }
+    else{ tone({ freq: 440, dur: 0.12, type: "triangle", vol: 0.1 }); buddy("drill-buddy", "oops", "あかい せんと くらべて みよう", "no"); }
+    $("#dr-status").textContent = allGood ? "あかペンと ぴったり！" : "あかい せんが ただしい じだよ。どこが ちがうかな？";
+    const lastRep = D.rep >= DRILL_REPS - 1, lastWord = D.wi >= D.words.length - 1;
+    $("#dr-check").textContent = !lastRep ? `つぎへ ▶（${D.rep + 2}かいめ）` : !lastWord ? "つぎの ことばへ ▶" : "おわり！";
+    $("#dr-check").disabled = false;
+  }, reduceMotion() ? 0 : maxT);
+}
+
+function nextDrill(){
+  D.rep++;
+  if(D.rep >= DRILL_REPS){ D.rep = 0; D.wi++; }
+  if(D.wi >= D.words.length){ finishDrill(); return; }
+  saveDrillPos();
+  renderDrill();
+  window.scrollTo(0, 0);
+}
+
+function finishDrill(){
+  const words = D.words, good = D.good, total = D.total;
+  DB.ppos = null;
+  save();
+  // けっか がめんは ほかの れんしゅうと おなじ もの（スタンプも もらえる）
+  SET = words; correctCount = words.length; missed = []; START_IDX = 0;
+  finish();
+  $("#r-score").innerHTML = `<b>${words.length}</b>この ことばを ${DRILL_REPS}かいずつ かいたよ！`;
+  $("#r-msg").textContent = `あかペンと ぴったりだった のは ${good} / ${total}かい。` +
+    (good === total ? " かんぺき！" : good >= total * .7 ? " とっても じょうず！" : " つぎは もっと ぴったりに なるよ！");
+  $("#r-practice").innerHTML =
+    `<div class="card" style="text-align:center">
+       <p class="practice-lead">れんしゅうした ことば</p>
+       <p class="dr-done-words">${words.map(w => `<span>${esc(w.a)}</span>`).join("")}</p>
+     </div>`;
+}
+
+$("#btn-pick").addEventListener("click", () => { seTap(); renderPick(); show("s-pick"); });
+$("#btn-pick-back").addEventListener("click", () => { seTap(); goHome(); });
+$("#pk-list").addEventListener("change", e => { if(e.target.matches("input[type=checkbox]")) savePick(); });
+$("#pk-list").addEventListener("click", e => {
+  const all = e.target.closest(".pk-all"), none = e.target.closest(".pk-none");
+  if(!all && !none) return;
+  seTap();
+  const g = (all || none).closest(".pk-group");
+  g.querySelectorAll("input[type=checkbox]").forEach(c => { c.checked = !!all; });
+  savePick();
+});
+$("#pk-start").addEventListener("click", () => { seTap(); startDrill(false); });
+$("#pk-restart").addEventListener("click", () => { seTap(); startDrill(true); });
+$("#dr-clear").addEventListener("click", () => { seTap(); clearDrill(); });
+$("#dr-model").addEventListener("click", () => { seTap(); toggleModel(); });
+$("#dr-order").addEventListener("click", () => { seTap(); playOrder(); });
+$("#dr-check").addEventListener("click", () => { seTap(); D.checked ? nextDrill() : checkDrill(); });
+$("#dr-quit").addEventListener("click", () => { seTap(); saveDrillPos(); renderPick(); show("s-pick"); });
 
 /* ============================================================
    ver.2-3. スタンプの「ポンッ」
@@ -3150,7 +3571,7 @@ $("#btn-start").addEventListener("click",  () => { seTap(); startQuiz(1); });
 $("#btn-start2").addEventListener("click", () => { seTap(); startQuiz(2); });
 $("#btn-write").addEventListener("click",  () => { seTap(); startQuiz(4); });
 $("#btn-test").addEventListener("click",   () => { seTap(); startQuiz(3); });
-$("#btn-again").addEventListener("click", () => { seTap(); startQuiz(LEVEL); });
+$("#btn-again").addEventListener("click", () => { seTap(); LEVEL === 6 ? startDrill(true) : startQuiz(LEVEL); });
 $("#btn-quit").addEventListener("click",  () => { seTap(); goHome(); });
 $("#range-pills").addEventListener("click", e => {
   const b = e.target.closest(".range-pill");
@@ -3186,6 +3607,7 @@ document.addEventListener("keydown", e => {
 
 function goHome(){
   W.token++;            // かきかけの もんだいを とめる
+  W.done = true;
   renderStamps($("#home-stamps"), $("#home-stamp-note"));
   show("s-home");
   buddy("home-buddy", "", pick(SAY.home.slice(0, 4)));
