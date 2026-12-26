@@ -1173,6 +1173,123 @@ body{
   }
   .sp{ opacity: .5; }
 }
+/* かんじパズル */
+.btn.puzzle{
+  background: linear-gradient(105deg,var(--lav),var(--pink));
+  box-shadow: 0 6px var(--lav-deep), 0 12px 20px #8360d62a;
+}
+.stage.puzzling{
+  max-width: 1240px; margin: auto; border: none;
+  padding: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+           max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  height: 100dvh; min-height: 940px;
+}
+#s-puzzle.on{
+  display: grid; height: 100%; min-height: 0; gap: 10px;
+  grid-template: auto minmax(0,45fr) minmax(0,55fr) / minmax(0,1fr);
+  font-weight: 800; text-align: center; animation: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.pz-head, .pz-tools, #pz-tray{
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.pz-head{ justify-content: space-between; padding: 0 6px; font-size: clamp(16px,2.4vw,24px); }
+#pz-stage{ color: var(--lav-deep); }
+#s-puzzle button{
+  font: 900 clamp(14px,1.8vw,18px) var(--f-body); color: var(--ink);
+  min-height: 44px; min-width: 44px; padding: 2px 10px;
+  background: white; border: 0; border-radius: 16px;
+  box-shadow: 0 4px var(--pink-soft); touch-action: manipulation; cursor: pointer;
+}
+#s-puzzle button:active{ transform: translateY(2px); }
+#s-puzzle button:disabled{ opacity: .5; cursor: default; }
+#s-puzzle button[aria-pressed=true]{ background: var(--mint-soft); box-shadow: 0 4px var(--mint); }
+.pz-play, .pz-pad{
+  display: grid; gap: 10px; min-height: 0; padding: 10px 12px 14px;
+  border-radius: var(--r-lg); background: linear-gradient(var(--lav-soft),var(--milk));
+  box-shadow: inset 0 0 0 3px white, 0 4px 12px #8360d614;
+  grid-template-rows: minmax(0,1fr) auto auto; grid-template-columns: minmax(0,1fr);
+}
+.pz-pad{
+  background: #fff7fbeb;
+  grid-template-rows: auto auto minmax(0,1fr) auto auto;
+}
+.pz-tools button{ flex: 1 0 auto; }
+#pz-board{ position: relative; isolation: isolate; display: grid; place-content: center; }
+#pz-board .pz-tile, #pz-tray .pz-tile{
+  --edge: var(--pink);
+  --depth: calc(var(--size) * .09);
+  --shade: calc(5px + var(--z) * 3px);
+  position: absolute; width: var(--size); height: var(--size); padding: 0;
+  display: grid; place-items: center; border: 2px solid white;
+  font: 800 calc(var(--size)*.64)/1 var(--f-ud),var(--f-kanji);
+  color: var(--ink); border-radius: 20%; background: #fffdf5;
+  box-shadow:
+    inset 0 3px 3px #ffffffa6,
+    0 calc(var(--depth) * .38) #fff4db,
+    0 var(--depth) var(--edge),
+    0 calc(var(--depth) + var(--shade) * .55) var(--shade) #60427838;
+}
+#s-puzzle .pz-tile.reading{
+  --edge: var(--mint);
+  background: var(--mint-soft); color: var(--mint-deep);
+  font: 900 calc(var(--size)*var(--scale))/1 var(--f-body);
+}
+#pz-board .pz-tile.covered{
+  --edge: var(--lav);
+  background: #e6dcf5; color: #9a86b0; border-color: #f4effc;
+}
+#pz-board .pz-tile.covered.reading{
+  background: #cde6e4; color: #7fafa8; border-color: #e7f6f3;
+}
+#pz-board .hint, #pz-tray .hint{ outline: 4px solid var(--yellow); outline-offset: -3px; }
+#pz-tray{
+  --size: clamp(52px,8dvh,76px); background: #fff9; border-radius: 22px; padding: 7px 0 12px;
+}
+#pz-tray > div{
+  position: relative; width: var(--size); height: var(--size);
+  background: var(--lav-soft); border-radius: 20%; box-shadow: inset 0 3px 4px #8360d633;
+}
+#pz-tray .pz-tile{ inset: 0; }
+#pz-tray .back{ background: var(--pink); color: white; }
+#pz-tray.paired{ background: var(--yellow-soft); box-shadow: 0 0 16px var(--yellow); }
+#pz-tray.full ~ div button:not(:last-child), #pz-combo:not(:empty){
+  animation: pz-pulse .65s ease-in-out infinite alternate; background: var(--yellow-soft);
+}
+@keyframes pz-pulse{ to{ transform: scale(1.05); box-shadow: 0 3px 8px var(--yellow); } }
+#pz-combo:not(:empty){ padding: 5px; border-radius: 15px; color: var(--pink-deep); white-space: nowrap; }
+#puzzle-buddy{ width: 42px; height: 46px; cursor: default; }
+#puzzle-say{ font-size: clamp(14px,1.6vw,17px); padding: 6px; }
+#pz-sentence{ font-size: clamp(17px,2.1vw,23px); line-height: 1.45; max-height: 11dvh; overflow: auto; }
+#pz-sentence:empty{ height: 0; }
+#pz-sentence .blankwrap{ gap: 2px; }
+#pz-sentence .blank{ width: 1.7em; height: 1.7em; }
+#pz-paper{ display: grid; grid-template-columns: 1fr; place-items: center; container-type: size; margin: 0; min-height: 0; }
+#pz-paper .masu{ width: min(98cqw,98cqh); max-width: none; }
+#pz-paper.idle{ opacity: .36; pointer-events: none; }
+#pz-paper.checked .dr-model path{ stroke: #ed9ba8; opacity: .45; }
+#pz-paper .dr-red path.off{ animation: pz-shine .8s ease-in-out infinite alternate; }
+@keyframes pz-shine{ to{ stroke: var(--yellow-deep); stroke-width: 5; } }
+#s-puzzle #pz-check{ background: var(--pink); box-shadow: 0 4px var(--pink-deep); font-size: 21px; }
+@media (orientation: landscape) and (min-width: 700px){
+  .stage.puzzling{ min-height: 530px; }
+  #pz-tray{ --size: clamp(56px,10dvh,min(92px,11vw)); padding-bottom: 14px; }
+  #s-puzzle.on{ grid-template: auto minmax(0,1fr) / minmax(0,56fr) minmax(0,44fr); }
+  .pz-head{ grid-column: 1/-1; }
+}
+@media (max-width: 899px){
+  #s-puzzle button:not(.pz-tile){ padding-inline: 4px; font-size: 14px; }
+  .pz-head,.pz-tools{ gap: 4px; }
+  .pz-pad,.pz-play{ padding-inline: 7px; }
+}
+@media (max-width: 699px){
+  .stage.puzzling{ min-height: 1030px; }
+  #pz-tray{ --size: 54px; }
+  .pz-head{ flex-wrap: wrap; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce){
+  #s-puzzle *{ animation: none !important; transition: none !important; }
+}
 </style>
 
 <div id="sparkles" aria-hidden="true"></div>
@@ -1217,6 +1334,9 @@ body{
     </button>
     <button class="btn write" id="btn-write" type="button">
       <span class="lv-tag">レベル 3</span>ゆびで かく もんだい ✏️
+    </button>
+    <button class="btn puzzle" id="btn-puzzle" type="button">
+      <span class="lv-tag">あたらしい あそび</span>かんじパズル 🧩
     </button>
     <button class="btn tests" id="btn-tests" type="button">
       <span class="lv-tag">がっこうの テスト</span>テストの ふくしゅう 📝
@@ -1343,6 +1463,41 @@ body{
     <button class="btn pick" id="pk-start" type="button">ことばを えらんでね</button>
     <button class="btn ghost" id="pk-restart" type="button" hidden>さいしょから</button>
     <button class="btn ghost" id="btn-pick-back" type="button">ホームに もどる</button>
+  </section>
+
+  <section class="screen" id="s-puzzle">
+    <div class="pz-head">
+      <button id="pz-quit">やめる</button>
+      <strong id="pz-stage"></strong><span id="pz-left"></span>
+      <div class="pz-tools">
+        <button data-mode="same">やさしい</button>
+        <button data-mode="yomi">ふつう</button>
+      </div>
+    </div>
+    <div class="pz-play">
+      <div id="pz-board"></div>
+      <div id="pz-tray"><div></div><div></div><div></div><div></div></div>
+      <div class="pz-tools">
+        <button id="pz-undo">↩ もどす</button>
+        <button id="pz-mix">🔀 まぜる</button>
+        <button id="pz-hint">💡 ヒント</button>
+      </div>
+    </div>
+    <div class="pz-pad">
+      <div class="buddy-row">
+        <div class="buddy" id="puzzle-buddy" aria-hidden="true"></div>
+        <div class="buddy-say" id="puzzle-say" aria-live="polite"></div>
+        <b id="pz-combo"></b>
+      </div>
+      <div id="pz-sentence"></div>
+      <div id="pz-paper" class="dr-row"></div>
+      <div class="pz-tools">
+        <button id="pz-model">👀 おてほん</button>
+        <button id="pz-order">✏️ かきじゅん</button>
+        <button id="pz-clear">けす</button>
+      </div>
+      <button id="pz-check">かけた！</button>
+    </div>
   </section>
 
   <!-- ========== 10かい れんしゅう ========== -->
@@ -1831,7 +1986,7 @@ const STAMP_SVGS = [
 /* ver.2 も おなじ キーを つかい、ver.1 の スタンプ・せいせきを そのまま ひきつぐ。
    kira（キラカードの ばんごう）は ver.2 で ふえた こうもく。ver.1 は むしするだけなので こわれない */
 const KEY = "hanamaru-kanji-v1";
-const blankSave = () => ({ stats:{}, wstats:{}, stamps:0, clears:0, furigana:true, grade:"all", kira:[], hstats:{}, tests:[], tstats:{}, tpos:{}, pick:[], ppos:null });
+const blankSave = () => ({ stats:{}, wstats:{}, stamps:0, clears:0, furigana:true, grade:"all", kira:[], hstats:{}, tests:[], tstats:{}, tpos:{}, pick:[], ppos:null, puzzle:{ stage:1, mode:"same" } });
 
 function load(){
   try{
@@ -1978,6 +2133,8 @@ function seFanfare(){
 const $  = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 function show(id){
+  if(id !== "s-puzzle") P.token++;
+  $(".stage").classList.toggle("puzzling", id === "s-puzzle");
   $$(".screen").forEach(el => el.classList.remove("on"));
   $("#" + id).classList.add("on");
   window.scrollTo(0, 0);
@@ -2262,6 +2419,7 @@ function exampleFor(k){
 }
 
 function finish(){
+  $("#btn-again").textContent = LEVEL === 7 ? "つぎの めんへ" : "もう いっかい！";
   $("#q-bar").style.width = "100%";
 
   const before = unlockedCount();
@@ -3257,9 +3415,13 @@ const ptsToD = pts => {
 };
 
 function bindDrillCell(cell){
+  bindPen(cell, () => D.checked, () => { $("#dr-check").disabled = false; });
+}
+
+function bindPen(cell, locked, onStroke){
   const m = cell.masu, live = cell.svg.querySelector(".dr-live");
   m.addEventListener("pointerdown", e => {
-    if(D.checked || cell.live) return;
+    if(locked() || cell.live) return;
     if(e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault();
     try{ m.setPointerCapture(e.pointerId); }catch(err){}
@@ -3283,7 +3445,7 @@ function bindDrillCell(cell){
     const p = document.createElementNS(NS_SVG, "path");
     p.setAttribute("d", ptsToD(pts));
     cell.svg.querySelector(".dr-user").appendChild(p);
-    $("#dr-check").disabled = false;
+    onStroke();
   };
   m.addEventListener("pointerup", end);
   m.addEventListener("pointercancel", end);
@@ -3304,6 +3466,22 @@ function toggleModel(){
 
 /* ボタンを おした ときだけ かきじゅんを みせる（1もじめ → 2もじめ の じゅんに 1かくずつ） */
 let orderTimer = null;
+function drawOrder(cell, g, t){
+  g.innerHTML =
+    cell.data.strokes.map(d => `<path d="${d}"/>`).join("") +
+    cell.data.nums.map(n => `<text x="${n.x}" y="${n.y}">${n.n}</text>`).join("");
+  const paths = Array.from(g.querySelectorAll("path")), nums = Array.from(g.querySelectorAll("text"));
+  paths.forEach((p, i) => {
+    const len = p.getTotalLength(), dur = reduceMotion() ? 0 : 200 + len * 5;
+    p.style.strokeDasharray = len;
+    p.animate([{ strokeDashoffset: len, opacity: 0 }, { opacity: 1, offset: .02 }, { strokeDashoffset: 0, opacity: 1 }],
+              { duration: dur, delay: t, easing: "ease-in-out", fill: "both" });
+    if(nums[i]) nums[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: t, fill: "both" });
+    t += dur + (reduceMotion() ? 0 : 120);
+  });
+  return t;
+}
+
 function playOrder(){
   if(D.cells.some(c => !c.data)){ $("#dr-status").textContent = "おてほんを よみこみちゅう…もういちど おしてね"; return; }
   clearTimeout(orderTimer);
@@ -3312,18 +3490,7 @@ function playOrder(){
   let t = 150;
   D.cells.forEach((cell, ci) => {
     const g = groups[ci];
-    g.innerHTML =
-      cell.data.strokes.map(d => `<path d="${d}"/>`).join("") +
-      cell.data.nums.map(n => `<text x="${n.x}" y="${n.y}">${n.n}</text>`).join("");
-    const paths = Array.from(g.querySelectorAll("path")), nums = Array.from(g.querySelectorAll("text"));
-    paths.forEach((p, i) => {
-      const len = p.getTotalLength(), dur = reduceMotion() ? 0 : 200 + len * 5;
-      p.style.strokeDasharray = len;
-      p.animate([{ strokeDashoffset: len, opacity: 0 }, { opacity: 1, offset: .02 }, { strokeDashoffset: 0, opacity: 1 }],
-                { duration: dur, delay: t, easing: "ease-in-out", fill: "both" });
-      if(nums[i]) nums[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: t, fill: "both" });
-      t += dur + (reduceMotion() ? 0 : 120);
-    });
+    t = drawOrder(cell, g, t);
     t += reduceMotion() ? 0 : 250;   // つぎの もじの まえに ひと やすみ
   });
   // みおわったら すこし のこして きえる
@@ -3341,6 +3508,30 @@ function nearestGap(tpl, users){
     best = Math.min(best, avgDist(r, tpl), avgDist(r.slice().reverse(), tpl));
   });
   return best;
+}
+
+function drawRed(cell, current = () => true){
+  const red = cell.svg.querySelector(".dr-red");
+  red.innerHTML = cell.data.strokes.map(d => `<path d="${d}"/>`).join("");
+  const paths = Array.from(red.children);
+  const offs = [];
+  let t = 150;
+  paths.forEach((p, i) => {
+    const len = p.getTotalLength();
+    const tpl = Array.from({ length: 32 }, (_, j) => { const q = p.getPointAtLength(len * j / 31); return { x: q.x, y: q.y }; });
+    const off = nearestGap(tpl, cell.strokes) > DRILL_OFF;
+    if(off) offs.push(i);
+    if(!reduceMotion()){
+      // せんせいが あかペンで かくように 1かくずつ
+      p.style.strokeDasharray = len;
+      const dur = 110 + len * 1.6;
+      p.animate([{ strokeDashoffset: len, opacity: 0 }, { opacity: 1, offset: .02 }, { strokeDashoffset: 0, opacity: 1 }],
+                { duration: dur, delay: t, easing: "ease-out", fill: "both" });
+      t += dur + 30;
+    }
+    if(off) setTimeout(() => current() && p.classList.add("off"), reduceMotion() ? 0 : t);
+  });
+  return { offs, t };
 }
 
 function checkDrill(){
@@ -3362,29 +3553,10 @@ function checkDrill(){
 
   let allGood = true, maxT = 0;
   D.cells.forEach(cell => {
-    const red = cell.svg.querySelector(".dr-red");
-    red.innerHTML = cell.data.strokes.map(d => `<path d="${d}"/>`).join("");
-    const paths = Array.from(red.children);
-    const offs = [];
-    let t = 150;
-    paths.forEach((p, i) => {
-      const len = p.getTotalLength();
-      const tpl = Array.from({ length: 32 }, (_, j) => { const q = p.getPointAtLength(len * j / 31); return { x: q.x, y: q.y }; });
-      const off = nearestGap(tpl, cell.strokes) > DRILL_OFF;
-      if(off) offs.push(i);
-      if(!reduceMotion()){
-        // せんせいが あかペンで かくように 1かくずつ
-        p.style.strokeDasharray = len;
-        const dur = 110 + len * 1.6;
-        p.animate([{ strokeDashoffset: len, opacity: 0 }, { opacity: 1, offset: .02 }, { strokeDashoffset: 0, opacity: 1 }],
-                  { duration: dur, delay: t, easing: "ease-out", fill: "both" });
-        t += dur + 30;
-      }
-      if(off) setTimeout(() => p.classList.add("off"), reduceMotion() ? 0 : t);
-    });
+    const { offs, t } = drawRed(cell);
     maxT = Math.max(maxT, t);
 
-    const want = paths.length, got = cell.strokes.length;
+    const want = cell.data.strokes.length, got = cell.strokes.length;
     const good = got === want && !offs.length;
     if(!good) allGood = false;
     cell.el.querySelector(".dr-note").innerHTML = good
@@ -3571,7 +3743,473 @@ $("#btn-start").addEventListener("click",  () => { seTap(); startQuiz(1); });
 $("#btn-start2").addEventListener("click", () => { seTap(); startQuiz(2); });
 $("#btn-write").addEventListener("click",  () => { seTap(); startQuiz(4); });
 $("#btn-test").addEventListener("click",   () => { seTap(); startQuiz(3); });
-$("#btn-again").addEventListener("click", () => { seTap(); LEVEL === 6 ? startDrill(true) : startQuiz(LEVEL); });
+/* かんじパズル */
+const P = { stage: 1, mode: "same", tiles: [], tray: [], active: null, busy: false, token: 0 };
+
+// テストの ことばを ひともじずつに する
+function puzzlePool(count, mode, skip = new Set(), keep = []){
+  const tests = allTests().flatMap(t => t.items.flatMap(q => {
+    const chars = Array.from(q.a);
+    return chars.length === 1 ? [{ ...q, k:q.a }] :
+      chars.map(k => QUESTIONS.find(w => w.k === k)).filter(Boolean);
+  }));
+  const review = shuffle(tests).sort((a,b) =>
+    Number(!!DB.hstats?.[a.k]?.mastered) - Number(!!DB.hstats?.[b.k]?.mastered));
+  const testKeys = new Set(tests.map(q => q.k));
+  const pool = keep.slice(), used = new Set([...skip, ...keep.map(q => q.k)]);
+  const readings = new Set(keep.map(q => q.yomi));
+  function add(list, limit = count){
+    for(const { k, yomi, pre, post } of list){
+      if(pool.length >= limit) break;
+      if(!/^\p{Script=Han}$/u.test(k) || used.has(k) || !yomi || readings.has(yomi)) continue;
+      pool.push({ k, yomi, pre, post });
+      used.add(k);
+      readings.add(yomi);
+    }
+  }
+  const regular = QUESTIONS.filter(q => !testKeys.has(q.k));
+  const keptRegular = keep.filter(q => !testKeys.has(q.k)).length;
+  add(review, keptRegular + Math.round(count * 2 / 3));
+  add(shuffle(regular.filter(inRange)));
+  add(shuffle(regular));
+  add(review);
+  add(shuffle(QUESTIONS));
+  return shuffle(pool);
+}
+
+// したから じゅんに ならべる
+function puzzleRow(x, y, z, n){
+  return Array.from({ length:n }, (_, i) => ({ x:x+i, y, z }));
+}
+const PUZZLE_LAYOUTS = [
+  [...puzzleRow(0,0,0,3), ...puzzleRow(0,1,0,3), ...puzzleRow(0,2,0,3),
+   ...puzzleRow(.5,.5,1,2), ...puzzleRow(1,1.5,1,1)],
+  [...puzzleRow(0,0,0,4), ...puzzleRow(0,1,0,4), ...puzzleRow(0,2,0,4),
+   ...puzzleRow(.5,.5,1,1), ...puzzleRow(2.5,.5,1,1), ...puzzleRow(1,1.5,1,2)],
+  [...puzzleRow(0,0,0,4), ...puzzleRow(0,1,0,4), ...puzzleRow(0,2,0,4),
+   ...puzzleRow(.5,.5,1,3), ...puzzleRow(.5,1.5,1,3), ...puzzleRow(1,1,2,2)],
+  [...puzzleRow(0,0,0,5), ...puzzleRow(0,1,0,5), ...puzzleRow(0,2,0,5),
+   ...puzzleRow(1,.5,1,3), ...puzzleRow(1,1.5,1,3),
+   ...puzzleRow(1.5,1,2,2), ...puzzleRow(2,1,3,1)]
+];
+function puzzleCovers(a, b){
+  return a.z > b.z && Math.abs(a.x-b.x) < 1 && Math.abs(a.y-b.y) < 1;
+}
+function puzzleFree(tile, board){
+  return !board.some(t => puzzleCovers(t, tile));
+}
+
+// さきに とれる じゅんばんを きめてから ふたつずつ くばる
+function puzzleDeal(positions, words, mode){
+  const remaining = positions.slice(), order = [];
+  for(const q of shuffle(words)){
+    const read = mode === "yomi" ? Math.floor(Math.random()*2) : -1;
+    for(let i = 0; i < 2; i++){
+      const free = remaining.filter(t => puzzleFree(t, remaining));
+      const last = order.at(-1);
+      const far = i ? free.filter(t => Math.hypot(t.x-last.x, t.y-last.y) > 1.1) : [];
+      const pos = pick(far.length ? far : free);
+      remaining.splice(remaining.indexOf(pos), 1);
+      const { x,y,z } = pos;
+      order.push({ x,y,z, q, k:q.k, reading:i === read });
+    }
+  }
+  return order;
+}
+
+// うえの ふだも あわせて いちばん すくない てかずを さがす
+function puzzleHint(board, tray){
+  if(tray.length === 4) return [];
+  const ready = board.filter(t => puzzleFree(t, board));
+  const match = ready.find(t => tray.some(a => a.k === t.k));
+  if(match) return [match];
+  if(tray.length < 3){
+    for(const t of ready){
+      const pair = ready.filter(a => a.k === t.k);
+      if(pair.length === 2) return pair;
+    }
+  }
+  let best = null;
+  for(const k of new Set(board.map(t => t.k))){
+    const need = new Set(board.filter(t => t.k === k));
+    for(const tile of need){
+      for(const t of board) if(puzzleCovers(t, tile)) need.add(t);
+    }
+    if(!best || need.size < best.size) best = need;
+  }
+  if(!best || best.size + tray.length > 4) return [];
+  return [ready.find(t => best.has(t))];
+}
+
+const puzzleSay = (text, state = "") => buddy("puzzle-buddy", state, text);
+const puzzleWait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const puzzleIdle = () => P.mode === "same" ? "おなじ かんじを そろえてね" : "かんじと よみかたを そろえてね";
+const puzzleBoard = () => P.tiles.filter(t => !P.tray.includes(t));
+const puzzleLocked = () => P.busy || !!P.active || !P.tiles.length;
+
+async function startPuzzle(mode = DB.puzzle.mode){
+  const token = ++P.token, stage = DB.puzzle.stage;
+  DB.puzzle.mode = mode;
+  save();
+  const layout = PUZZLE_LAYOUTS[Math.min(stage,4)-1], count = layout.length / 2;
+  Object.assign(P, { stage, mode, layout, tiles:[], tray:[], words:[], active:null,
+    busy:true, combo:0, missed:[], cleared:0, data:new Map() });
+  show("s-puzzle");
+  $("#pz-stage").textContent = stage + "めん";
+  $$("#s-puzzle [data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  resetPuzzlePad();
+  renderPuzzle();
+  puzzleSay("ふだを ならべているよ…");
+
+  // よめなかった もじは ほかの もじと いれかえる
+  const skip = new Set(), data = P.data;
+  let words = puzzlePool(count, mode);
+  while(words.length === count){
+    const missing = words.filter(q => !data.has(q.k));
+    if(!missing.length) break;
+    const loaded = await Promise.all(missing.map(q => loadStrokes(q.k)));
+    if(token !== P.token) return;
+    loaded.forEach((d,i) => {
+      const k = missing[i].k;
+      if(d) data.set(k,d);
+      else skip.add(k);
+    });
+    if(loaded.every(Boolean)) break;
+    if(!navigator.onLine && !data.size) break;
+    words = puzzlePool(count, mode, skip, words.filter(q => data.has(q.k)));
+  }
+  P.busy = false;
+  if(words.length !== count || words.some(q => !data.has(q.k))){
+    puzzleSay("もじが よめなかったよ。つながったら また やってみてね");
+    $("#pz-board").innerHTML = '<button id="pz-retry">もういちど よみこむ</button>';
+    $("#pz-retry").onclick = () => startPuzzle();
+    return;
+  }
+  P.words = words;
+  P.tiles = puzzleDeal(layout, words, mode);
+  renderPuzzle();
+  puzzleSay(puzzleIdle());
+}
+
+function sizePuzzle(){
+  const board = $("#pz-board");
+  if(!board.clientWidth || !P.tiles.length) return;
+  const xs = P.layout.map(t => t.x), ys = P.layout.map(t => t.y);
+  const w = Math.max(...xs)+1, h = Math.max(...ys)+1;
+  // ふだの あつみと うえに もちあげる ぶんも あけておく
+  const levels = Math.max(...P.layout.map(t => t.z));
+  const size = Math.max(44, Math.floor(Math.min(
+    (board.clientWidth-6-(w-1)*5)/w,
+    (board.clientHeight-12-(h-1)*2)/(h*1.09 + levels*.07)
+  )));
+  const dx = size+5, dy = size*1.09+2, lift = size*.07;
+  const left = (board.clientWidth-w*dx+5)/2;
+  const top = (board.clientHeight-h*dy+2+levels*lift)/2;
+  board.style.setProperty("--size", size+"px");
+  for(const tile of puzzleBoard()){
+    const el = tile.el;
+    el.style.left = left + tile.x*dx + "px";
+    el.style.top = top + tile.y*dy - tile.z*lift + "px";
+    el.style.setProperty("--z", tile.z);
+    el.style.zIndex = tile.z;
+  }
+}
+new ResizeObserver(sizePuzzle).observe($("#pz-board"));
+
+function puzzleFace(tile, back){
+  const el = tile.el, label = tile.reading ? tile.q.yomi : tile.k;
+  el.style.setProperty("--z", 0);
+  el.className = "pz-tile" + (back ? " back" : tile.reading ? " reading" : "");
+  el.textContent = back ? "✿" : label;
+  el.style.setProperty("--scale", Math.min(.43,.94/label.length));
+  el.setAttribute("aria-label", back ? "おはな" : label);
+}
+
+function renderPuzzle(flying, from){
+  const board = $("#pz-board"), tray = $("#pz-tray"), tiles = puzzleBoard();
+  board.replaceChildren();
+  for(const t of tiles){
+    const wasCovered = t.el?.classList.contains("covered");
+    const el = t.el = document.createElement("button");
+    const blocked = !puzzleFree(t, tiles);
+    puzzleFace(t,false);
+    el.classList.toggle("covered",blocked);
+    el.setAttribute("aria-disabled", blocked || puzzleLocked() || P.tray.length === 4);
+    el.onclick = () => takePuzzle(t);
+    board.append(el);
+    if(wasCovered && !blocked && !reduceMotion()){
+      el.animate([
+        { transform:"scale(.96)" },
+        { transform:"translateY(-3px) scale(1.045)", offset:.48 },
+        { transform:"none" }
+      ], { duration:320, easing:"cubic-bezier(.2,1.35,.4,1)" });
+    }
+  }
+  sizePuzzle();
+  tray.classList.toggle("paired", !!P.active);
+  tray.classList.toggle("full", !P.active && P.tray.length === 4);
+  Array.from(tray.children).forEach((slot,i) => {
+    slot.replaceChildren();
+    const t = P.tray[i];
+    if(!t) return;
+    const el = t.el = document.createElement("div");
+    const back = t.k === P.active?.k;
+    puzzleFace(t,back);
+    slot.append(el);
+    if(reduceMotion()) return;
+    if(t === flying || back){
+      const r = el.getBoundingClientRect();
+      const start = t === flying ?
+        `translate(${from.left-r.left}px,${from.top-r.top}px) scale(${from.width/r.width})` : "none";
+      // うらがえす とちゅうで おはなに かわる
+      let face = el;
+      if(back){
+        face = el.cloneNode();
+        puzzleFace({ ...t, el:face },false);
+        face.setAttribute("aria-hidden","true");
+        slot.append(face);
+        el.animate([{ transform:"rotateY(-90deg)" },{ transform:"none" }],
+          { delay:300, duration:160, fill:"backwards" });
+      }
+      const turn = face.animate([
+        { transform:start },
+        { transform:"scale(1.08)", offset:.7 },
+        { transform:back ? "rotateY(90deg)" : "none" }
+      ], { duration:back ? 300 : 360, easing:"cubic-bezier(.2,.8,.4,1)", fill:"forwards" });
+      if(back){
+        const token = P.token;
+        turn.onfinish = () => { if(token === P.token) face.remove(); };
+      }
+    }
+  });
+  $("#pz-left").textContent = "あと " + (P.layout.length/2-P.cleared) + "くみ";
+  $("#pz-undo").disabled = puzzleLocked() || !P.tray.length;
+  $("#pz-mix").disabled = $("#pz-hint").disabled = puzzleLocked();
+  $("#pz-combo").textContent = P.combo >= 2 ? P.combo+"れんぞく！" : "";
+}
+
+const puzzleFull = "いっぱいだね。もどす か まぜる を おしてね";
+function takePuzzle(t){
+  if(puzzleLocked() || !puzzleBoard().includes(t)) return;
+  if(P.tray.length === 4) return puzzleSay(puzzleFull);
+  if(!puzzleFree(t, puzzleBoard())){
+    if(!reduceMotion()) t.el.animate([{ transform:"rotate(-4deg)" },{ transform:"rotate(4deg)" },{ transform:"none" }],260);
+    return puzzleSay("うえの ふだから とってね");
+  }
+  seTap();
+  const from = t.el.getBoundingClientRect();
+  if(P.tray.some(a => a.k === t.k)) P.active = t.q;
+  P.tray.push(t);
+  renderPuzzle(t,from);
+  if(P.active){
+    P.attempts = 0;
+    P.helped = false;
+    resetPuzzlePad();
+    puzzleSay("そろったね！ かんじを かいてね", "happy");
+    if(window.innerWidth < 700) $(".pz-pad").scrollIntoView({ block:"end" });
+  }else puzzleSay(P.tray.length === 4 ? puzzleFull : puzzleIdle());
+}
+
+function undoPuzzle(){
+  if(puzzleLocked() || !P.tray.length) return;
+  seTap();
+  P.tray.pop();
+  renderPuzzle();
+  puzzleSay(puzzleIdle());
+}
+function mixPuzzle(){
+  if(puzzleLocked()) return;
+  seTap();
+  const words = [...new Set(P.tiles.map(t => t.q))];
+  P.tray = [];
+  P.tiles = puzzleDeal(P.tiles, words, P.mode);
+  renderPuzzle();
+  puzzleSay("まぜたよ！ " + puzzleIdle());
+}
+function hintPuzzle(){
+  if(puzzleLocked()) return;
+  seTap();
+  const hint = puzzleHint(puzzleBoard(),P.tray);
+  $$("#s-puzzle .hint").forEach(el => el.classList.remove("hint"));
+  if(!hint.length) return puzzleSay("もどす か まぜる を おしてみよう");
+  const match = P.tray.find(t => t.k === hint[0].k);
+  if(match) hint.push(match);
+  hint.forEach(t => t.el.classList.add("hint"));
+  puzzleSay(hint.length === 2 ? "きいろの ふだが なかまだよ！" : "きいろの ふだから とってみよう");
+}
+
+// かく ところ
+function puzzleControls(){
+  const locked = !P.active || P.busy;
+  $("#pz-model").disabled = $("#pz-order").disabled = $("#pz-clear").disabled = locked || P.retry;
+  $("#pz-check").disabled = locked || (!P.retry && !P.cell.strokes.length);
+  $("#pz-check").textContent = P.retry ? "もういちど かく" : "かけた！";
+  $("#pz-model").setAttribute("aria-pressed", P.model);
+  $("#pz-paper").classList.toggle("show-model", P.model);
+}
+
+function resetPuzzlePad(guide = false){
+  const q = P.active, paper = $("#pz-paper");
+  P.retry = false;
+  P.model = guide;
+  $("#pz-sentence").innerHTML = q ? q.pre +
+    `<span class="blankwrap"><span class="yomi">${q.yomi}</span><span class="brow"><span class="blank waiting">?</span></span></span>` + q.post : "";
+  paper.className = "dr-row" + (q ? "" : " idle");
+  paper.innerHTML = `<div class="masu dr-masu">
+    <svg class="dr-svg" viewBox="0 0 109 109" aria-hidden="true">
+      <g class="dr-model"></g><g class="dr-user"></g><g class="dr-red"></g><g class="dr-order"></g>
+      <path class="dr-live" d=""/>
+    </svg>
+  </div>`;
+  const cell = P.cell = { masu:paper.firstElementChild, svg:paper.querySelector("svg"),
+    strokes:[], data:q && P.data.get(q.k) };
+  if(q){
+    cell.svg.querySelector(".dr-model").innerHTML = cell.data.strokes.map(d => `<path d="${d}"/>`).join("");
+    bindPen(cell, () => cell !== P.cell || P.busy || P.retry, puzzleControls);
+  }
+  puzzleControls();
+}
+
+async function puzzleOrder(){
+  if(!P.active || P.busy || P.retry || P.cell.live) return;
+  const token = P.token, cell = P.cell;
+  P.helped = P.busy = true;
+  puzzleControls();
+  const group = cell.svg.querySelector(".dr-order");
+  const end = drawOrder(cell, group, 150);
+  await puzzleWait(end + 1200);
+  if(token !== P.token || cell !== P.cell) return;
+  group.replaceChildren();
+  P.busy = false;
+  puzzleControls();
+}
+
+function recordPuzzle(q, first){
+  const stat = hstatOf(q.k);
+  stat.seen++;
+  if(first){
+    stat.streak++;
+    stat.mastered = stat.streak >= 3;
+    P.combo++;
+  }else{
+    stat.streak = P.combo = 0;
+    stat.mastered = false;
+    stat.wrong++;
+    stat.lastWrong = Date.now();
+    P.missed.push(q);
+  }
+  save();
+}
+
+function burstPuzzle(){
+  const maru = document.createElementNS(NS_SVG,"path");
+  maru.setAttribute("d",WRITE_MARU);
+  maru.setAttribute("pathLength","1");
+  maru.setAttribute("transform","translate(5 5)");
+  maru.style.cssText = "stroke:#ed375b;stroke-width:2.5;stroke-dasharray:1";
+  P.cell.svg.append(maru);
+  if(!reduceMotion()) maru.animate([{ strokeDashoffset:1 },{ strokeDashoffset:0 }],550);
+  for(const tile of P.tray.filter(t => t.k === P.active.k)){
+    puzzleFace(tile,false);
+    if(reduceMotion()) continue;
+    tile.el.animate([{ transform:"rotateY(90deg)" },{ transform:"scale(1.16)", offset:.6 },
+      { transform:"scale(.2)", opacity:0 }],{ duration:790, fill:"forwards" });
+    for(let i = 0; i < 8; i++){
+      const petal = document.createElement("span");
+      petal.textContent = i%2 ? "✿" : "✦";
+      petal.style.cssText = "position:absolute;left:35%;top:30%;pointer-events:none;color:" +
+        (i%2 ? "var(--pink-deep)" : "var(--yellow-deep)");
+      tile.el.parentNode.append(petal);
+      petal.animate([{ transform:"scale(0)" },{ opacity:1, offset:.5 },
+        { transform:`rotate(${45*i}deg) translateY(-62px) scale(1.4)`, opacity:0 }],
+        { duration:520, delay:410, fill:"both" });
+    }
+  }
+}
+
+async function checkPuzzle(){
+  const q = P.active, cell = P.cell, token = P.token;
+  if(!q || P.busy || cell.live) return;
+  if(P.retry){
+    resetPuzzlePad(true);
+    puzzleSay("あかい せんを なぞってみよう");
+    return;
+  }
+  const got = cell.strokes.length, want = cell.data.strokes.length;
+  if(!got) return;
+  P.busy = true;
+  P.attempts++;
+  P.model = false;
+  puzzleControls();
+  $("#pz-paper").classList.add("checked");
+  puzzleSay("あかペンと くらべてみよう");
+  const { offs, t } = drawRed(cell, () => token === P.token && cell === P.cell);
+  await puzzleWait(reduceMotion() ? 0 : t);
+  if(token !== P.token) return;
+  const good = got === want && offs.length <= Math.floor(want * .15);
+  if(!good && P.attempts < 3){
+    P.busy = false;
+    P.retry = true;
+    puzzleSay(got !== want ? `かいたのは ${got}かく。おてほんは ${want}かくだよ` :
+      `ひかっている ${offs.length}かくを みてね`, "oops");
+    puzzleControls();
+    return;
+  }
+  seCorrect();
+  puzzleSay(good ? "はなまる！ じょうずに かけたね" : "なんども がんばったね！ はなまる！", "happy");
+  burstPuzzle();
+  await puzzleWait(reduceMotion() ? 650 : 1050);
+  if(token !== P.token) return;
+  recordPuzzle(q, P.attempts === 1 && !P.helped);
+  P.tiles = P.tiles.filter(a => a.k !== q.k);
+  P.tray = P.tray.filter(a => a.k !== q.k);
+  P.cleared++;
+  P.active = null;
+  P.busy = false;
+  if(!P.tiles.length) return finishPuzzle();
+  resetPuzzlePad();
+  renderPuzzle();
+  puzzleSay(puzzleIdle());
+  window.scrollTo(0,0);
+}
+
+function finishPuzzle(){
+  LEVEL = 7;
+  SET = P.words;
+  missed = P.missed;
+  correctCount = SET.length - missed.length;
+  START_IDX = 0;
+  DB.puzzle.stage = P.stage + 1;
+  finish();
+  $("#r-score").innerHTML = `<b>${P.stage}めん</b> クリア！`;
+  $("#r-msg").textContent = `${SET.length}もんの うち ${correctCount}もんを じぶんで いっぱつ せいかい！`;
+}
+
+$("#btn-puzzle").onclick = () => { seTap(); startPuzzle(); };
+$("#pz-quit").onclick = () => { seTap(); goHome(); };
+$$("#s-puzzle [data-mode]").forEach(b => b.onclick = () => {
+  if(P.mode === b.dataset.mode) return;
+  if(P.cleared && !confirm("この めんを はじめから あそぶ？")) return;
+  startPuzzle(b.dataset.mode);
+});
+$("#pz-undo").onclick = undoPuzzle;
+$("#pz-mix").onclick = mixPuzzle;
+$("#pz-hint").onclick = hintPuzzle;
+$("#pz-model").onclick = () => {
+  P.helped = true;
+  P.model = !P.model;
+  puzzleControls();
+};
+$("#pz-order").onclick = puzzleOrder;
+$("#pz-clear").onclick = () => resetPuzzlePad(P.model);
+$("#pz-check").onclick = checkPuzzle;
+
+$("#btn-again").addEventListener("click", () => {
+  seTap();
+  if(LEVEL === 7) startPuzzle();
+  else if(LEVEL === 6) startDrill(true);
+  else startQuiz(LEVEL);
+});
 $("#btn-quit").addEventListener("click",  () => { seTap(); goHome(); });
 $("#range-pills").addEventListener("click", e => {
   const b = e.target.closest(".range-pill");
