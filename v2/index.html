@@ -40,6 +40,7 @@
 }
 
 :root{
+  --view-height: 100vh;
   color-scheme: light;
 
   --milk:      #FFF7FB;
@@ -75,6 +76,9 @@
   --f-body: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
   --f-kanji: 'Klee One', 'Zen Maru Gothic', serif;
   --f-ud: "HK-UD-Kanji";
+}
+@supports (height: 100dvh){
+  :root{ --view-height: 100dvh; }
 }
 :root[data-theme="dark"]{ color-scheme: light; }
 
@@ -119,6 +123,7 @@ body{
   position: relative; z-index: 1;
   width: 100%; max-width: 500px;
   margin: 0 auto;
+  min-height: 100vh;
   min-height: 100dvh;
   padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
            max(40px, calc(env(safe-area-inset-bottom) + 24px)) max(16px, env(safe-area-inset-left));
@@ -559,7 +564,7 @@ body{
 .zoom-card{
   position: relative;
   width: min(430px, 100%);
-  max-height: 92dvh; overflow-y: auto;
+  max-height: 92vh; max-height: 92dvh; overflow-y: auto;
   background: var(--card);
   border-radius: 34px;
   padding: 26px 18px 20px;
@@ -997,7 +1002,6 @@ body{
   touch-action: none; -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none; pointer-events: none;
 }
-.wp-box:only-child{ width: clamp(220px, min(76vw, 100dvh - 420px), 310px); }
 .wp-box.upcoming{ opacity: .5; }
 .wp-box.current{ pointer-events: auto; cursor: crosshair; }
 .wp-box.current:not(:only-child){
@@ -1173,6 +1177,58 @@ body{
   }
   .sp{ opacity: .5; }
 }
+/* かく ところと ボタンを いっしょに みせる */
+#s-quiz.writing #q-choices[hidden]{ display: none; }
+.handwriting .q-card{ padding: 12px; }
+.handwriting .q-label, .handwriting .dr-dots{ margin-bottom: 6px; }
+.handwriting .dr-dots i{ width: 9px; height: 9px; }
+.handwriting .q-sentence{ font-size: 20px; line-height: 1.65; }
+.handwriting .blankwrap{ gap: 4px; }
+.handwriting .buddy{ width: 48px; height: 54px; }
+.handwriting .buddy-say{ margin: 0; padding: 8px 10px; }
+.handwriting .btn{ min-height: 46px; padding: 7px 4px; }
+.handwriting .btn-row{ gap: 6px; }
+.handwriting .btn-row .btn{ font-size: 14px; letter-spacing: 0; }
+.handwriting #dr-clear{ flex: .55; }
+.handwriting .dr-note{ font-size: 12px; line-height: 1.4; }
+.handwriting .dr-cell{ min-width: 0; }
+.stage.handwriting .screen.on{
+  gap: 12px;
+  --pad-height: max(330px, var(--view-height) - 580px);
+  --pad-max: 310px;
+}
+#dr-row{ --note-height: 48px; }
+#wp-row, #dr-row{
+  grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+  align-items: start;
+}
+#wp-row .wp-box, #dr-row .dr-masu{
+  width: 100%;
+  max-width: min(var(--pad-max), calc((var(--pad-height) - 12px) / var(--rows, 1) - var(--note-height, 0px)));
+}
+@media (orientation: landscape) and (min-width: 700px){
+  .stage.handwriting{
+    max-width: 1240px; margin: 0 auto; border: none;
+    padding: max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right))
+             max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+    min-height: var(--view-height);
+  }
+  .stage.handwriting .screen.on{
+    --pad-height: calc(var(--view-height) - 40px);
+    --pad-max: 520px;
+    flex: 1; display: grid; gap: 10px 20px;
+    grid-template: repeat(7, auto) / minmax(0, 39fr) minmax(0, 61fr);
+    align-content: center; align-items: center;
+  }
+  .stage.handwriting #s-quiz.on{ grid-template-rows: repeat(6, auto); }
+  .handwriting #q-write:not([hidden]){ display: contents; }
+  .handwriting #wp-row, .handwriting #dr-row, .handwriting #q-choices{
+    grid-column: 2; grid-row: 1 / -1;
+  }
+  .handwriting .q-sentence{ font-size: clamp(17px, 1.8vw, 21px); }
+  .handwriting .blank{ width: 1.75em; height: 1.75em; }
+}
+
 /* かんじパズル */
 .btn.puzzle{
   background: linear-gradient(105deg,var(--lav),var(--pink));
@@ -1182,7 +1238,7 @@ body{
   max-width: 1240px; margin: auto; border: none;
   padding: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
            max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
-  height: 100dvh; min-height: 940px;
+  height: 100vh; height: 100dvh; min-height: 940px;
 }
 #s-puzzle.on{
   display: grid; height: 100%; min-height: 0; gap: 10px;
@@ -1244,7 +1300,7 @@ body{
 }
 #pz-board .hint, #pz-tray .hint{ outline: 4px solid var(--yellow); outline-offset: -3px; }
 #pz-tray{
-  --size: clamp(52px,8dvh,76px); background: #fff9; border-radius: 22px; padding: 7px 0 12px;
+  --size: clamp(52px,calc(var(--view-height) * .08),76px); background: #fff9; border-radius: 22px; padding: 7px 0 12px;
 }
 #pz-tray > div{
   position: relative; width: var(--size); height: var(--size);
@@ -1260,12 +1316,15 @@ body{
 #pz-combo:not(:empty){ padding: 5px; border-radius: 15px; color: var(--pink-deep); white-space: nowrap; }
 #puzzle-buddy{ width: 42px; height: 46px; cursor: default; }
 #puzzle-say{ font-size: clamp(14px,1.6vw,17px); padding: 6px; }
-#pz-sentence{ font-size: clamp(17px,2.1vw,23px); line-height: 1.45; max-height: 11dvh; overflow: auto; }
+#pz-sentence{ font-size: clamp(17px,2.1vw,23px); line-height: 1.45; max-height: 11vh; max-height: 11dvh; overflow: auto; }
 #pz-sentence:empty{ height: 0; }
 #pz-sentence .blankwrap{ gap: 2px; }
 #pz-sentence .blank{ width: 1.7em; height: 1.7em; }
-#pz-paper{ display: grid; grid-template-columns: 1fr; place-items: center; container-type: size; margin: 0; min-height: 0; }
-#pz-paper .masu{ width: min(98cqw,98cqh); max-width: none; }
+#pz-paper{ position: relative; margin: 0; min-height: 0; }
+#pz-paper .masu{
+  position: absolute; inset: 0; margin: auto; max-width: none;
+  width: var(--paper-size, 0px); height: var(--paper-size, 0px);
+}
 #pz-paper.idle{ opacity: .36; pointer-events: none; }
 #pz-paper.checked .dr-model path{ stroke: #ed9ba8; opacity: .45; }
 #pz-paper .dr-red path.off{ animation: pz-shine .8s ease-in-out infinite alternate; }
@@ -1273,7 +1332,7 @@ body{
 #s-puzzle #pz-check{ background: var(--pink); box-shadow: 0 4px var(--pink-deep); font-size: 21px; }
 @media (orientation: landscape) and (min-width: 700px){
   .stage.puzzling{ min-height: 530px; }
-  #pz-tray{ --size: clamp(56px,10dvh,min(92px,11vw)); padding-bottom: 14px; }
+  #pz-tray{ --size: clamp(56px,calc(var(--view-height) * .1),min(92px,11vw)); padding-bottom: 14px; }
   #s-puzzle.on{ grid-template: auto minmax(0,1fr) / minmax(0,56fr) minmax(0,44fr); }
   .pz-head{ grid-column: 1/-1; }
 }
@@ -2135,6 +2194,7 @@ const $$ = s => Array.from(document.querySelectorAll(s));
 function show(id){
   if(id !== "s-puzzle") P.token++;
   $(".stage").classList.toggle("puzzling", id === "s-puzzle");
+  $(".stage").classList.toggle("handwriting", id === "s-drill" || (id === "s-quiz" && LEVEL >= 4));
   $$(".screen").forEach(el => el.classList.remove("on"));
   $("#" + id).classList.add("on");
   window.scrollTo(0, 0);
@@ -2253,6 +2313,7 @@ function renderQuestion(){
   }
   applyFurigana();
   $("#s-quiz").classList.toggle("writing", LEVEL >= 4);
+  $(".stage").classList.toggle("handwriting", LEVEL >= 4 && $("#s-quiz").classList.contains("on"));
   buddy("quiz-buddy", "", LEVEL >= 4 ? "ゆびで かいてね！" : pick(SAY.idle));
   locked = false;
 }
@@ -2856,6 +2917,7 @@ function startWriting(q){
   W.charOk = [];
   const row = $("#wp-row");
   row.style.setProperty("--cols", Math.min(W.chars.length, 2));
+  row.style.setProperty("--rows", Math.ceil(W.chars.length / 2));
   row.innerHTML = W.chars.map(() => `
     <div class="masu wp-box upcoming">
       <svg class="wp-svg" viewBox="0 0 109 109" aria-hidden="true">
@@ -3370,6 +3432,7 @@ function renderDrill(){
 
   const row = $("#dr-row");
   row.style.setProperty("--cols", Math.min(chars.length, 2));
+  row.style.setProperty("--rows", Math.ceil(chars.length / 2));
   row.classList.remove("checked", "show-model");
   row.innerHTML = chars.map((k, i) => `
     <div class="dr-cell">
@@ -3806,7 +3869,7 @@ function puzzleDeal(positions, words, mode){
     const read = mode === "yomi" ? Math.floor(Math.random()*2) : -1;
     for(let i = 0; i < 2; i++){
       const free = remaining.filter(t => puzzleFree(t, remaining));
-      const last = order.at(-1);
+      const last = order[order.length - 1];
       const far = i ? free.filter(t => Math.hypot(t.x-last.x, t.y-last.y) > 1.1) : [];
       const pos = pick(far.length ? far : free);
       remaining.splice(remaining.indexOf(pos), 1);
@@ -4048,6 +4111,14 @@ function puzzleControls(){
   $("#pz-paper").classList.toggle("show-model", P.model);
 }
 
+// かみの みじかい ほうに マスを あわせる
+function sizePuzzlePad(){
+  const paper = $("#pz-paper");
+  const size = Math.floor(Math.min(paper.clientWidth, paper.clientHeight) * .98);
+  paper.style.setProperty("--paper-size", size + "px");
+}
+new ResizeObserver(sizePuzzlePad).observe($("#pz-paper"));
+
 function resetPuzzlePad(guide = false){
   const q = P.active, paper = $("#pz-paper");
   P.retry = false;
@@ -4063,6 +4134,7 @@ function resetPuzzlePad(guide = false){
   </div>`;
   const cell = P.cell = { masu:paper.firstElementChild, svg:paper.querySelector("svg"),
     strokes:[], data:q && P.data.get(q.k) };
+  sizePuzzlePad();
   if(q){
     cell.svg.querySelector(".dr-model").innerHTML = cell.data.strokes.map(d => `<path d="${d}"/>`).join("");
     bindPen(cell, () => cell !== P.cell || P.busy || P.retry, puzzleControls);
