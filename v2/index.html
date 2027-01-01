@@ -243,6 +243,10 @@ body{
 .btn.ghost:active{ box-shadow: 0 2px 0 var(--line); }
 .btn-row{ display: flex; gap: 10px; }
 .btn-row .btn{ flex: 1; }
+#btn-test-learned, #btn-test-old{
+  min-width: 0; padding: 14px 8px; font-size: .92rem;
+  text-wrap: balance; overflow-wrap: anywhere;
+}
 
 /* ---------- スタンプカード ---------- */
 .stamps{
@@ -1404,8 +1408,12 @@ body{
       <span class="lv-tag">パパママ ピックアップ</span>10かい かいて なおそう ✍️
     </button>
     <button class="btn test" id="btn-test" type="button">
-      <span class="lv-tag">かんじテスト</span>テストべんきょう
+      <span class="lv-tag">ゆびで かく・きょうかしょ 13〜59ページ</span>テストべんきょう ✏️
     </button>
+    <div class="btn-row">
+      <button class="btn mint" id="btn-test-learned" type="button">3年生の これまでの かんじ</button>
+      <button class="btn ghost" id="btn-test-old" type="button">まえの はんい</button>
+    </div>
     <div class="btn-row">
       <button class="btn mint" id="btn-gallery">ごほうび カード</button>
       <button class="btn lav" id="btn-review">にがてな かんじ</button>
@@ -2016,6 +2024,90 @@ const TEST = [
   { w:"船", yomi:"ふね", grade:2, pre:"みなとに ", post:"が とまる。", wrong1:["車","橋","島"] },
   { w:"雲", yomi:"くも", grade:2, pre:"そらに しろい ", post:"が うかぶ。", wrong1:["雪","電","雨"] }
 ];
+/* きょうかしょ 13〜59ページで ならう かんじ（33じ）の じゅくご */
+const TEST_NEW = [
+  { w:"列車", yomi:"れっしゃ", grade:3, pre:"えきに ", post:"が とまる。", wrong1:["配","州","刀"], wrong2:["東","軽","重"] },
+  { w:"出血", yomi:"しゅっけつ", grade:3, pre:"けがを して ", post:"する。", wrong1:["山","土","岩"], wrong2:["皿","画","真"] },
+  { w:"暗記", yomi:"あんき", grade:3, pre:"かけざんの くくを ", post:"する。", wrong1:["音","明","晴"], wrong2:["話","語","読"] },
+  { w:"鉄橋", yomi:"てっきょう", grade:3, pre:"でんしゃが ", post:"を わたる。", wrong1:["銀","金","矢"], wrong2:["柱","植","板"] },
+  { w:"暑中", yomi:"しょちゅう", grade:3, pre:"", post:"みまいの はがきを かく。", wrong1:["者","着","都"], wrong2:["虫","申","内"] },
+  { w:"寒空", yomi:"さむぞら", grade:3, pre:"ふゆの ", post:"を みあげる。", wrong1:["実","客","宮"], wrong2:["究","室","安"] },
+  { w:"軽食", yomi:"けいしょく", grade:3, pre:"おひるに ", post:"を たべる。", wrong1:["転","車","重"], wrong2:["飲","館","長"] },
+  { w:"生命", yomi:"せいめい", grade:3, pre:"", post:"を たいせつに する。", wrong1:["星","王","先"], wrong2:["会","合","全"] },
+  { w:"第一", yomi:"だいいち", grade:3, pre:"ものがたりの ", post:"ばめんを よむ。", wrong1:["弟","等","筆"], wrong2:["二","三","十"] },
+  { w:"返事", yomi:"へんじ", grade:3, pre:"げんきに ", post:"を する。", wrong1:["送","進","近"], wrong2:["書","車","者"] },
+  { w:"主語", yomi:"しゅご", grade:3, pre:"ぶんの ", post:"を さがす。", wrong1:["王","玉","住"], wrong2:["話","読","記"] },
+  { w:"九州", yomi:"きゅうしゅう", grade:3, pre:"ひこうきで ", post:"へ いく。", wrong1:["丸","力","刀"], wrong2:["川","列","水"] },
+  { w:"守", yomi:"まも", grade:3, pre:"みんなで きまりを ", post:"る。", wrong1:["安","寺","宿"] },
+  { w:"役所", yomi:"やくしょ", grade:3, pre:"まちの ", post:"へ いく。", wrong1:["投","後","待"], wrong2:["戸","新","近"] },
+  { w:"大豆", yomi:"だいず", grade:3, pre:"とうふは ", post:"から できる。", wrong1:["犬","太","天"], wrong2:["頭","短","登"] },
+  { w:"消火", yomi:"しょうか", grade:3, pre:"みんなで ", post:"の くんれんを する。", wrong1:["洋","活","酒"], wrong2:["水","大","人"] },
+  { w:"取", yomi:"と", grade:3, pre:"かばんから ほんを ", post:"り だす。", wrong1:["受","耳","友"] },
+  { w:"期待", yomi:"きたい", grade:3, pre:"あしたの えんそくに ", post:"する。", wrong1:["朝","動","服"], wrong2:["持","時","役"] },
+  { w:"田畑", yomi:"たはた", grade:3, pre:"", post:"を たがやす。", wrong1:["町","由","男"], wrong2:["細","秋","界"] },
+  { w:"終点", yomi:"しゅうてん", grade:3, pre:"バスが ", post:"に つく。", wrong1:["級","絵","紙"], wrong2:["店","黒","魚"] },
+  { w:"急行", yomi:"きゅうこう", grade:3, pre:"", post:"でんしゃに のる。", wrong1:["意","悪","息"], wrong2:["何","待","役"] },
+  // まえから ある もんだいは そのまま つかう
+  ...["感想","相談"].map(w => TEST.find(q => q.w === w)),
+  ...["写真","屋根","荷物","幸福","起立","苦手","体育"].map(w => JUKUGO.find(q => q.w === w)),
+];
+/* きょうかしょ 154〜158ページ「これまでに習った漢字」の 3年生の かんじ（115じ） */
+const TEST_LEARNED = [
+  { w:"悪人", yomi:"あくにん", grade:3, pre:"むかしばなしに ", post:"が でて くる。", wrong1:["意","思","息"], wrong2:["入","八","大"] },
+  { w:"安心", yomi:"あんしん", grade:3, pre:"", post:"して ねむる。", wrong1:["守","宿","家"], wrong2:["小","少","悪"] },
+  { w:"横顔", yomi:"よこがお", grade:3, pre:"おかあさんの ", post:"を えに かく。", wrong1:["黄","植","根"], wrong2:["頭","題","客"] },
+  { w:"開始", yomi:"かいし", grade:3, pre:"しあいを ", post:"する。", wrong1:["間","聞","門"], wrong2:["姉","妹","台"] },
+  { w:"館内", yomi:"かんない", grade:3, pre:"としょかんの ", post:"は しずかだ。", wrong1:["飲","食","銀"], wrong2:["肉","円","同"] },
+  { w:"来客", yomi:"らいきゃく", grade:3, pre:"きょうは ", post:"が おおい。", wrong1:["米","平","半"], wrong2:["宮","家","安"] },
+  { w:"去年", yomi:"きょねん", grade:3, pre:"", post:"の なつに うみへ いった。", wrong1:["土","王","台"], wrong2:["牛","午","来"] },
+  { w:"薬局", yomi:"やっきょく", grade:3, pre:"", post:"で くすりを かう。", wrong1:["楽","葉","茶"], wrong2:["屋","所","戸"] },
+  { w:"係", yomi:"かかり", grade:3, pre:"こくばんの ", post:"に なる。", wrong1:["休","作","使"] },
+  { w:"決勝", yomi:"けっしょう", grade:3, pre:"サッカーの ", post:"せんに すすむ。", wrong1:["央","洋","波"], wrong2:["服","朝","負"] },
+  { w:"県内", yomi:"けんない", grade:3, pre:"", post:"の こうえんへ いく。", wrong1:["具","真","直"], wrong2:["肉","円","同"] },
+  { w:"車庫", yomi:"しゃこ", grade:3, pre:"バスが ", post:"に はいる。", wrong1:["東","軽","重"], wrong2:["店","広","度"] },
+  { w:"湖面", yomi:"こめん", grade:3, pre:"", post:"に つきが うつる。", wrong1:["活","港","酒"], wrong2:["両","血","西"] },
+  { w:"祭日", yomi:"さいじつ", grade:3, pre:"", post:"は がっこうが やすみだ。", wrong1:["登","発","答"], wrong2:["目","白","月"] },
+  { w:"死", yomi:"し", grade:3, pre:"きんぎょが ", post:"んで かなしい。", wrong1:["列","北","夕"] },
+  { w:"使用", yomi:"しよう", grade:3, pre:"はさみを ", post:"する。", wrong1:["係","住","作"], wrong2:["田","円","同"] },
+  { w:"指先", yomi:"ゆびさき", grade:3, pre:"", post:"で そっと さわる。", wrong1:["持","投","拾"], wrong2:["生","元","光"] },
+  { w:"詩集", yomi:"ししゅう", grade:3, pre:"", post:"を こえに だして よむ。", wrong1:["話","語","読"], wrong2:["進","習","曜"] },
+  { w:"食事", yomi:"しょくじ", grade:3, pre:"かぞくで ", post:"を する。", wrong1:["飲","館","長"], wrong2:["書","車","者"] },
+  { w:"気持", yomi:"きも", grade:3, pre:"ありがとうの ", post:"ちを つたえる。", wrong1:["汽","元","空"], wrong2:["待","時","指"] },
+  { w:"式場", yomi:"しきじょう", grade:3, pre:"けっこんしきの ", post:"へ いく。", wrong1:["代","工","世"], wrong2:["湯","陽","地"] },
+  { w:"作者", yomi:"さくしゃ", grade:3, pre:"ものがたりの ", post:"を しらべる。", wrong1:["使","休","化"], wrong2:["都","暑","着"] },
+  { w:"酒屋", yomi:"さかや", grade:3, pre:"かどの ", post:"の まえを とおる。", wrong1:["洋","湯","池"], wrong2:["室","局","家"] },
+  { w:"拾", yomi:"ひろ", grade:3, pre:"どんぐりを ", post:"う。", wrong1:["指","投","持"] },
+  { w:"文章", yomi:"ぶんしょう", grade:3, pre:"ながい ", post:"を よむ。", wrong1:["父","交","大"], wrong2:["童","意","音"] },
+  { w:"申", yomi:"もう", grade:3, pre:"せんせいに おれいを ", post:"し あげる。", wrong1:["由","田","中"] },
+  { w:"行進", yomi:"こうしん", grade:3, pre:"おんがくに あわせて ", post:"する。", wrong1:["何","後","待"], wrong2:["集","週","道"] },
+  { w:"整理", yomi:"せいり", grade:3, pre:"つくえの なかを ", post:"する。", wrong1:["正","数","教"], wrong2:["野","里","黒"] },
+  { w:"電柱", yomi:"でんちゅう", grade:3, pre:"", post:"に とりが とまる。", wrong1:["雲","雪","雨"], wrong2:["住","注","植"] },
+  { w:"調子", yomi:"ちょうし", grade:3, pre:"からだの ", post:"が いい。", wrong1:["話","週","談"], wrong2:["字","学","予"] },
+  { w:"口笛", yomi:"くちぶえ", grade:3, pre:"", post:"を ふく。", wrong1:["目","日","回"], wrong2:["筆","第","等"] },
+  { w:"都会", yomi:"とかい", grade:3, pre:"", post:"の まちを あるく。", wrong1:["部","者","陽"], wrong2:["今","合","全"] },
+  { w:"電波", yomi:"でんぱ", grade:3, pre:"テレビの ", post:"が とどく。", wrong1:["雲","雪","雨"], wrong2:["板","皮","洋"] },
+  { w:"二倍", yomi:"にばい", grade:3, pre:"おやつが ", post:"に なる。", wrong1:["三","一","土"], wrong2:["部","係","客"] },
+  { w:"坂道", yomi:"さかみち", grade:3, pre:"きゅうな ", post:"を のぼる。", wrong1:["板","返","反"], wrong2:["通","遠","近"] },
+  { w:"黒板", yomi:"こくばん", grade:3, pre:"", post:"に じを かく。", wrong1:["里","魚","点"], wrong2:["坂","返","柱"] },
+  { w:"絵筆", yomi:"えふで", grade:3, pre:"", post:"で いろを ぬる。", wrong1:["紙","線","終"], wrong2:["笛","書","等"] },
+  { w:"氷山", yomi:"ひょうざん", grade:3, pre:"うみに ", post:"が うかぶ。", wrong1:["水","泳","木"], wrong2:["出","岩","川"] },
+  { w:"作品", yomi:"さくひん", grade:3, pre:"えの ", post:"を かざる。", wrong1:["使","休","化"], wrong2:["号","回","味"] },
+  { w:"勝負", yomi:"しょうぶ", grade:3, pre:"ともだちと ", post:"する。", wrong1:["服","朝","動"], wrong2:["貝","員","買"] },
+  { w:"平気", yomi:"へいき", grade:3, pre:"ころんでも ", post:"だ。", wrong1:["半","米","来"], wrong2:["汽","元","天"] },
+  { w:"勉強", yomi:"べんきょう", grade:3, pre:"まいにち ", post:"する。", wrong1:["動","助","勝"], wrong2:["弱","引","弟"] },
+  { w:"自由", yomi:"じゆう", grade:3, pre:"", post:"に えを かく。", wrong1:["目","白","首"], wrong2:["田","申","油"] },
+  { w:"石油", yomi:"せきゆ", grade:3, pre:"", post:"ストーブを つける。", wrong1:["右","岩","名"], wrong2:["由","泳","酒"] },
+  { w:"有名", yomi:"ゆうめい", grade:3, pre:"", post:"な おみせに いく。", wrong1:["友","右","青"], wrong2:["多","石","夕"] },
+  { w:"遊具", yomi:"ゆうぐ", grade:3, pre:"こうえんの ", post:"で あそぶ。", wrong1:["通","道","進"], wrong2:["県","真","貝"] },
+  { w:"言葉", yomi:"ことば", grade:3, pre:"きれいな ", post:"を つかう。", wrong1:["語","記","音"], wrong2:["薬","茶","草"] },
+  { w:"落下", yomi:"らっか", grade:3, pre:"りんごが きから ", post:"する。", wrong1:["葉","荷","洋"], wrong2:["上","土","止"] },
+  { w:"旅行", yomi:"りょこう", grade:3, pre:"かぞくで ", post:"に いく。", wrong1:["族","放","方"], wrong2:["何","後","待"] },
+  { w:"両手", yomi:"りょうて", grade:3, pre:"", post:"で にもつを もつ。", wrong1:["面","西","雨"], wrong2:["毛","牛","才"] },
+  // まえから ある もんだいは そのまま つかう
+  ...["感想","地区","仕組","次回","練習","助手","全部","相談","反対","問題","着席","鉄道","登校","童話","悲鳴","十秒","洋服","気味","地面","様子","緑色","道路"].map(w => TEST.find(q => q.w === w)),
+  ...["意見","委員","運動","水泳","気温","化石","世界","漢字","海岸","野球","作業","銀行","道具","方向","空港","番号","住所","商店","植物","深海","昔話","放送","速度","注意","予定","農家","発表","太陽"].map(w => JUKUGO.find(q => q.w === w)),
+];
+let TEST_SET = TEST_NEW;
 /* ごほうびカード（5スタンプで1まい） */
 const REWARDS = [
   { name:"しろねこ ちゃん", bg:"#FFF3D4", svg:`<svg viewBox="0 0 100 100"><g><path d="M22 34 L26 12 L42 26 Z" fill="#fff" stroke="#FF9EC4" stroke-width="3" stroke-linejoin="round"/><path d="M78 34 L74 12 L58 26 Z" fill="#fff" stroke="#FF9EC4" stroke-width="3" stroke-linejoin="round"/><ellipse cx="50" cy="56" rx="32" ry="28" fill="#fff" stroke="#FF9EC4" stroke-width="3"/><circle cx="39" cy="52" r="4" fill="#6A4658"/><circle cx="61" cy="52" r="4" fill="#6A4658"/><path d="M50 60 l-4 4 h8 z" fill="#FF9EC4"/><path d="M50 64 q-6 7 -11 2 M50 64 q6 7 11 2" stroke="#6A4658" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="30" cy="62" r="5" fill="#FFDCEB"/><circle cx="70" cy="62" r="5" fill="#FFDCEB"/></g></svg>` },
@@ -2045,7 +2137,7 @@ const STAMP_SVGS = [
 /* ver.2 も おなじ キーを つかい、ver.1 の スタンプ・せいせきを そのまま ひきつぐ。
    kira（キラカードの ばんごう）は ver.2 で ふえた こうもく。ver.1 は むしするだけなので こわれない */
 const KEY = "hanamaru-kanji-v1";
-const blankSave = () => ({ stats:{}, wstats:{}, stamps:0, clears:0, furigana:true, grade:"all", kira:[], hstats:{}, tests:[], tstats:{}, tpos:{}, pick:[], ppos:null, puzzle:{ stage:1, mode:"same" } });
+const blankSave = () => ({ stats:{}, wstats:{}, twstats:{}, stamps:0, clears:0, furigana:true, grade:"all", kira:[], hstats:{}, tests:[], tstats:{}, tpos:{}, pick:[], ppos:null, puzzle:{ stage:1, mode:"same" } });
 
 function load(){
   try{
@@ -2063,9 +2155,9 @@ function statOf(k){
   if(!DB.stats[k]) DB.stats[k] = { streak:0, wrong:0, seen:0, mastered:false, lastWrong:0 };
   return DB.stats[k];
 }
-function wstatOf(w){
-  if(!DB.wstats[w]) DB.wstats[w] = { streak:0, wrong:0, seen:0, mastered:false, lastWrong:0 };
-  return DB.wstats[w];
+function wstatOf(w, stats = DB.wstats){
+  if(!stats[w]) stats[w] = { streak:0, wrong:0, seen:0, mastered:false, lastWrong:0 };
+  return stats[w];
 }
 const unlockedCount = () => Math.min(REWARDS.length, Math.floor(DB.stamps / 5));
 
@@ -2120,7 +2212,7 @@ function buildSet(size = 10){
     const list = shuffle(QUESTIONS.filter(inRange)).filter(q => !seen.has(q.k) && seen.add(q.k));
     return pickSet(list, DB.hstats, q => q.k, size);
   }
-  if(LEVEL === 3) return pickSet(TEST, DB.wstats, q => q.w, size);   // テストは はんいに かんけいなく 10問ぜんぶ
+  if(LEVEL === 3) return pickSet(TEST_SET, DB.twstats, q => q.w, size).map(q => ({ ...q, a: q.w }));
   return LEVEL === 1
     ? pickSet(QUESTIONS.filter(inRange), DB.stats,  q => q.k, size)
     : pickSet(JUKUGO.filter(inRange),    DB.wstats, q => q.w, size);
@@ -2194,7 +2286,7 @@ const $$ = s => Array.from(document.querySelectorAll(s));
 function show(id){
   if(id !== "s-puzzle") P.token++;
   $(".stage").classList.toggle("puzzling", id === "s-puzzle");
-  $(".stage").classList.toggle("handwriting", id === "s-drill" || (id === "s-quiz" && LEVEL >= 4));
+  $(".stage").classList.toggle("handwriting", id === "s-drill" || (id === "s-quiz" && isWriting()));
   $$(".screen").forEach(el => el.classList.remove("on"));
   $("#" + id).classList.add("on");
   window.scrollTo(0, 0);
@@ -2254,9 +2346,11 @@ function renderStamps(el, noteEl, pressIndex = -1){
 let SET = [], idx = 0, correctCount = 0, missed = [], locked = false;
 let LEVEL = 1, subIdx = 0, subResult = [null, null], combo = 0, START_IDX = 0;
 
+const isWriting = () => LEVEL === 3 || LEVEL === 4 || LEVEL === 5;
+
 function startQuiz(level){
   if(level) LEVEL = level;
-  SET = buildSet(LEVEL >= 4 ? WRITE_SET : 10);
+  SET = buildSet(isWriting() ? WRITE_SET : 10);
   idx = 0; correctCount = 0; missed = []; locked = false; combo = 0;
   START_IDX = 0;
   if(LEVEL === 5){
@@ -2264,12 +2358,13 @@ function startQuiz(level){
     DB.tpos = DB.tpos || {};
     START_IDX = idx = Math.min(DB.tpos[CUR_TEST] || 0, Math.max(0, SET.length - 1));
   }
-  if(LEVEL >= 4) SET.slice(idx, idx + 6).forEach(q => Array.from(q.a || q.k).forEach(loadStrokes));   // さきに よみこんで おく
+  if(isWriting()) SET.slice(idx, idx + 6).forEach(q => Array.from(q.a || q.k).forEach(loadStrokes));   // さきに よみこんで おく
   show("s-quiz");
   renderQuestion();
 }
 
-function renderQuestion(){
+function renderQuestion(choiceFallback = false){
+  const writing = isWriting() && !choiceFallback;
   const q = SET[idx];
   $("#q-count").textContent = `${LEVEL === 3 ? "テスト" : LEVEL === 4 ? "かく" : LEVEL === 5 ? "ふくしゅう" : "Lv." + LEVEL}　${idx + 1} / ${SET.length}`;
   $("#q-bar").style.width = ((idx) / SET.length * 100) + "%";
@@ -2278,10 +2373,10 @@ function renderQuestion(){
   $("#q-write").hidden = true;
   $("#q-choices").hidden = false;
 
-  if(LEVEL === 5){
+  if(LEVEL === 5 || (LEVEL === 3 && writing)){
     // テストと おなじ かたち：わくの よこに よみ、おくりがなは そとに
     const n = Array.from(q.a).length;
-    $("#q-label").textContent = `${q.no ? q.no + " " : ""}□の かんじを かこう！`;
+    $("#q-label").textContent = `${LEVEL === 5 && q.no ? q.no + " " : ""}□の かんじを かこう！`;
     // つぎの もんだいの おてほんも さきに よみこむ
     if(SET[idx + 1]) Array.from(SET[idx + 1].a).forEach(loadStrokes);
     $("#q-sentence").innerHTML =
@@ -2312,9 +2407,9 @@ function renderQuestion(){
     renderSub(q);
   }
   applyFurigana();
-  $("#s-quiz").classList.toggle("writing", LEVEL >= 4);
-  $(".stage").classList.toggle("handwriting", LEVEL >= 4 && $("#s-quiz").classList.contains("on"));
-  buddy("quiz-buddy", "", LEVEL >= 4 ? "ゆびで かいてね！" : pick(SAY.idle));
+  $("#s-quiz").classList.toggle("writing", writing);
+  $(".stage").classList.toggle("handwriting", writing && $("#s-quiz").classList.contains("on"));
+  buddy("quiz-buddy", "", writing ? "ゆびで かいてね！" : pick(SAY.idle));
   locked = false;
 }
 
@@ -2408,7 +2503,8 @@ function answer(btn, choice, q, target){
     return;
   }
 
-  /* ---- レベル2 ---- */
+  /* ---- レベル2・テストの選択式 ---- */
+  const token = LEVEL === 3 ? W.token : null;
   recordChar(target, ok, { k: target, yomi: q.yomi, pre: q.pre, post: q.post, word: q.w });
   const el = $("#b" + subIdx);
   el.classList.remove("waiting");
@@ -2421,7 +2517,10 @@ function answer(btn, choice, q, target){
   if(subIdx < q.w.length - 1){
     if(ok) buddy("quiz-buddy", "happy", "いいね！ つぎも！", "yes");
     else   buddy("quiz-buddy", "oops", `こたえは <b>${target}</b> だよ`, "no");
-    setTimeout(() => { subIdx++; renderSub(q); }, ok ? 800 : 1300);
+    setTimeout(() => {
+      if(token !== null && token !== W.token) return;
+      subIdx++; renderSub(q);
+    }, ok ? 800 : 1300);
     return;
   }
 
@@ -2442,6 +2541,7 @@ function answer(btn, choice, q, target){
   judge(both ? "せいかい！" : "おしい！", both ? "yes" : "no");
   react(both, q.w);
   setTimeout(() => {
+    if(token !== null && token !== W.token) return;
     idx++;
     if(idx < SET.length) renderQuestion(); else finish();
   }, both ? 1000 : 1600);
@@ -2912,6 +3012,7 @@ function updateWriteStatus(){
 /* こたえの もじ ごとに マスを ならべる */
 function startWriting(q){
   W.q = q;
+  W.missedBefore = missed.length;
   W.chars = q.a ? Array.from(q.a) : [q.k];
   W.ci = 0;
   W.charOk = [];
@@ -2965,7 +3066,11 @@ async function startChar(){
   if(!data){
     W.done = true;
     box.classList.remove("current");
-    if(LEVEL === 4){
+    if(LEVEL === 3){
+      // 途中まで書いた分を取り消し、単語の先頭から選択式でやり直す
+      missed.length = W.missedBefore;
+      renderQuestion(true);
+    }else if(LEVEL === 4){
       // おてほんが よめない（オフラインなど）ときは えらぶ もんだいに きりかえる
       $("#q-write").hidden = true;
       $("#q-choices").hidden = false;
@@ -3110,11 +3215,11 @@ function completeWriting(gaveUp){
   }
 
   const ok = W.charOk.every(Boolean);
-  const s = LEVEL === 5 ? tstatOf(q.id) : hstatOf(q.k);
+  const s = LEVEL === 3 ? wstatOf(q.w, DB.twstats) : LEVEL === 5 ? tstatOf(q.id) : hstatOf(q.k);
   s.seen++;
   if(ok){
     s.streak++;
-    if(s.streak >= (LEVEL === 5 ? TEST_CLEAR : 3)) s.mastered = true;
+    if(s.streak >= (LEVEL === 4 ? 3 : TEST_CLEAR)) s.mastered = true;
     correctCount++;
   }else{
     s.streak = 0; s.wrong++; s.mastered = false; s.lastWrong = Date.now();
@@ -3783,7 +3888,7 @@ function applyRange(){
   $$("#range-pills .range-pill").forEach(b => b.classList.toggle("on", b.dataset.g === g));
   const n1 = QUESTIONS.filter(inRange).length;
   const n2 = JUKUGO.filter(inRange).length;
-  $("#range-note").innerHTML = `レベル1 <b>${n1}</b>もん ／ レベル2 <b>${n2}</b>もん<br><span style="font-size:.92em">テストべんきょうは はんいに かんけいなく ぜんぶで <b>${TEST.length}</b>もん（1かいに 10もん）</span>`;
+  $("#range-note").innerHTML = `レベル1 <b>${n1}</b>もん ／ レベル2 <b>${n2}</b>もん<br><span style="font-size:.92em">テストべんきょう：13〜59ページ <b>${TEST_NEW.length}</b>もん ／ 3年生の これまで <b>${TEST_LEARNED.length}</b>もん ／ まえの はんい <b>${TEST.length}</b>もん（1かいに 5もん、ゆびで かく）</span>`;
 }
 
 /* ふりがなの表示切り替え（よめるように なったら けして よむ れんしゅう） */
@@ -3805,7 +3910,9 @@ function applyFurigana(){
 $("#btn-start").addEventListener("click",  () => { seTap(); startQuiz(1); });
 $("#btn-start2").addEventListener("click", () => { seTap(); startQuiz(2); });
 $("#btn-write").addEventListener("click",  () => { seTap(); startQuiz(4); });
-$("#btn-test").addEventListener("click",   () => { seTap(); startQuiz(3); });
+$("#btn-test").addEventListener("click", () => { seTap(); TEST_SET = TEST_NEW; startQuiz(3); });
+$("#btn-test-learned").addEventListener("click", () => { seTap(); TEST_SET = TEST_LEARNED; startQuiz(3); });
+$("#btn-test-old").addEventListener("click", () => { seTap(); TEST_SET = TEST; startQuiz(3); });
 /* かんじパズル */
 const P = { stage: 1, mode: "same", tiles: [], tray: [], active: null, busy: false, token: 0 };
 
