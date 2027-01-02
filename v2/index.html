@@ -1407,6 +1407,9 @@ body{
     <button class="btn pick" id="btn-pick" type="button">
       <span class="lv-tag">パパママ ピックアップ</span>10かい かいて なおそう ✍️
     </button>
+    <button class="btn sun" id="btn-tdrill" type="button" hidden>
+      <span class="lv-tag">まちがえた ことば</span>10かい れんしゅうの つづき ✍️（のこり <span id="td-left"></span>こ）
+    </button>
     <button class="btn test" id="btn-test" type="button">
       <span class="lv-tag">ゆびで かく・きょうかしょ 13〜59ページ</span>テストべんきょう ✏️
     </button>
@@ -2137,7 +2140,7 @@ const STAMP_SVGS = [
 /* ver.2 も おなじ キーを つかい、ver.1 の スタンプ・せいせきを そのまま ひきつぐ。
    kira（キラカードの ばんごう）は ver.2 で ふえた こうもく。ver.1 は むしするだけなので こわれない */
 const KEY = "hanamaru-kanji-v1";
-const blankSave = () => ({ stats:{}, wstats:{}, twstats:{}, stamps:0, clears:0, furigana:true, grade:"all", kira:[], hstats:{}, tests:[], tstats:{}, tpos:{}, pick:[], ppos:null, puzzle:{ stage:1, mode:"same" } });
+const blankSave = () => ({ stats:{}, wstats:{}, twstats:{}, stamps:0, clears:0, furigana:true, grade:"all", kira:[], hstats:{}, tests:[], tstats:{}, tpos:{}, pick:[], ppos:null, tdrill:null, puzzle:{ stage:1, mode:"same" } });
 
 function load(){
   try{
@@ -2345,12 +2348,14 @@ function renderStamps(el, noteEl, pressIndex = -1){
    ============================================================ */
 let SET = [], idx = 0, correctCount = 0, missed = [], locked = false;
 let LEVEL = 1, subIdx = 0, subResult = [null, null], combo = 0, START_IDX = 0;
+let testMisses = [];
 
 const isWriting = () => LEVEL === 3 || LEVEL === 4 || LEVEL === 5;
 
 function startQuiz(level){
   if(level) LEVEL = level;
-  SET = buildSet(isWriting() ? WRITE_SET : 10);
+  SET = buildSet(LEVEL === 4 || LEVEL === 5 ? WRITE_SET : 10);
+  testMisses = [];
   idx = 0; correctCount = 0; missed = []; locked = false; combo = 0;
   START_IDX = 0;
   if(LEVEL === 5){
@@ -2525,6 +2530,7 @@ function answer(btn, choice, q, target){
   }
 
   const both = subResult.every(Boolean);
+  if(LEVEL === 3 && !both) testMisses.push(q);
   const ws = wstatOf(q.w);
   ws.seen++;
   if(both){
@@ -2543,7 +2549,7 @@ function answer(btn, choice, q, target){
   setTimeout(() => {
     if(token !== null && token !== W.token) return;
     idx++;
-    if(idx < SET.length) renderQuestion(); else finish();
+    if(idx < SET.length) renderQuestion(); else endRound();
   }, both ? 1000 : 1600);
 }
 
@@ -2579,8 +2585,25 @@ function exampleFor(k){
   return null;
 }
 
-function finish(){
-  $("#btn-again").textContent = LEVEL === 7 ? "つぎの めんへ" : "もう いっかい！";
+function endRound(){
+  if(LEVEL !== 3 || !testMisses.length) return finish();
+  const p = DB.tdrill || { words: [], wi: 0, rep: 0, good: 0, total: 0 };
+  const pending = new Set(p.words.slice(p.wi).map(q => q.a));
+  for(const { a, yomi, pre, post } of testMisses){
+    if(pending.has(a)) continue;
+    pending.add(a);
+    p.words.push({ a, yomi, pre, post });
+  }
+  p.set = TEST_SET === TEST_NEW ? "new" : TEST_SET === TEST_LEARNED ? "learned" : "old";
+  p.correct = correctCount;
+  p.asked = SET.length;
+  DB.tdrill = p;
+  save();
+  startTestDrill();
+}
+
+function finish(asked = SET.length){
+  $("#btn-again").textContent = LEVEL === 3 ? "つぎの 10もんへ" : LEVEL === 7 ? "つぎの めんへ" : "もう いっかい！";
   $("#q-bar").style.width = "100%";
 
   const before = unlockedCount();
@@ -2589,7 +2612,7 @@ function finish(){
   save();
   const after = unlockedCount();
 
-  const total = SET.length - (LEVEL === 5 ? START_IDX : 0), rate = correctCount / total;
+  const total = asked - (LEVEL === 5 ? START_IDX : 0), rate = correctCount / total;
   $("#r-score").innerHTML = `${total}もん ちゅう <b>${correctCount}</b> もん せいかい！`;
   $("#r-msg").textContent =
     rate === 1  ? "パーフェクト！ かんぺきだよ、すごい！" :
@@ -3215,6 +3238,7 @@ function completeWriting(gaveUp){
   }
 
   const ok = W.charOk.every(Boolean);
+  if(LEVEL === 3 && !ok) testMisses.push(q);
   const s = LEVEL === 3 ? wstatOf(q.w, DB.twstats) : LEVEL === 5 ? tstatOf(q.id) : hstatOf(q.k);
   s.seen++;
   if(ok){
@@ -3244,7 +3268,7 @@ function completeWriting(gaveUp){
   setTimeout(() => {
     if(token !== W.token || !$("#s-quiz").classList.contains("on")) return;
     idx++;
-    if(idx < SET.length) renderQuestion(); else finish();
+    if(idx < SET.length) renderQuestion(); else endRound();
   }, ok ? 2100 : 1400);
 }
 
@@ -3433,7 +3457,7 @@ $("#t-list").addEventListener("click", e => {
    ============================================================ */
 const DRILL_REPS = 10;      // 1つの ことばを かく かいすう
 const DRILL_OFF  = 15;      // おてほんの かくと この いじょう ずれていたら「ずれ」（マスの 1辺 = 109）
-const D = { words: [], wi: 0, rep: 0, cells: [], checked: false, model: false, good: 0, total: 0 };
+const D = { source: "pickup", words: [], wi: 0, rep: 0, cells: [], checked: false, model: false, good: 0, total: 0 };
 
 /* えらべる ことば（テストの まちがえた もんだい） */
 const pickables = () => allTests().map(t => ({ test: t, items: t.items }));
@@ -3501,6 +3525,7 @@ function savePick(){
 
 /* ---------- れんしゅう ---------- */
 function startDrill(fromStart){
+  D.source = "pickup";
   D.words = pickedItems();
   if(!D.words.length) return;
   if(fromStart) DB.ppos = null;
@@ -3511,8 +3536,31 @@ function startDrill(fromStart){
   renderDrill();
 }
 
+function updateTestDrillButton(){
+  const p = DB.tdrill;
+  $("#btn-tdrill").hidden = !p;
+  $("#td-left").textContent = p ? p.words.length - p.wi : "";
+}
+
+function startTestDrill(){
+  const p = DB.tdrill;
+  if(!p) return;
+  LEVEL = 3;
+  TEST_SET = p.set === "old" ? TEST : p.set === "learned" ? TEST_LEARNED : TEST_NEW;
+  Object.assign(D, { source: "test", words: p.words, wi: p.wi, rep: p.rep, good: p.good, total: p.total });
+  if(D.wi >= D.words.length) return finishDrill();
+  show("s-drill");
+  renderDrill();
+  buddy("drill-buddy", "", `まちがえた ${D.words.length - D.wi}この ことばを ${DRILL_REPS}かいずつ かこう！`);
+}
+
 function saveDrillPos(){
-  DB.ppos = { sig: pickSig(), wi: D.wi, rep: D.rep, good: D.good, total: D.total };
+  if(D.source === "test"){
+    // 赤ペンを見ている間に閉じても、採点済みの回は繰り返さない
+    Object.assign(DB.tdrill, { wi: Math.floor(D.total / DRILL_REPS), rep: D.total % DRILL_REPS, good: D.good, total: D.total });
+  }else{
+    DB.ppos = { sig: pickSig(), wi: D.wi, rep: D.rep, good: D.good, total: D.total };
+  }
   save();
 }
 
@@ -3735,8 +3783,10 @@ function checkDrill(){
 
   D.total++;
   if(allGood) D.good++;
+  if(D.source === "test") saveDrillPos();
+  const cells = D.cells;
   setTimeout(() => {
-    if(!D.checked) return;
+    if(!D.checked || cells !== D.cells) return;
     if(allGood){ seCorrect(); buddy("drill-buddy", "happy", pick(["じょうず！ あかペンと ぴったり", "はなまる！", "きれいな じだね！"]), "yes"); }
     else{ tone({ freq: 440, dur: 0.12, type: "triangle", vol: 0.1 }); buddy("drill-buddy", "oops", "あかい せんと くらべて みよう", "no"); }
     $("#dr-status").textContent = allGood ? "あかペンと ぴったり！" : "あかい せんが ただしい じだよ。どこが ちがうかな？";
@@ -3750,20 +3800,28 @@ function nextDrill(){
   D.rep++;
   if(D.rep >= DRILL_REPS){ D.rep = 0; D.wi++; }
   if(D.wi >= D.words.length){ finishDrill(); return; }
-  saveDrillPos();
+  if(D.source === "pickup") saveDrillPos();
   renderDrill();
   window.scrollTo(0, 0);
 }
 
 function finishDrill(){
   const words = D.words, good = D.good, total = D.total;
-  DB.ppos = null;
-  save();
-  // けっか がめんは ほかの れんしゅうと おなじ もの（スタンプも もらえる）
-  SET = words; correctCount = words.length; missed = []; START_IDX = 0;
-  finish();
-  $("#r-score").innerHTML = `<b>${words.length}</b>この ことばを ${DRILL_REPS}かいずつ かいたよ！`;
-  $("#r-msg").textContent = `あかペンと ぴったりだった のは ${good} / ${total}かい。` +
+  const test = D.source === "test";
+  const p = test ? DB.tdrill : null;
+  if(test){
+    DB.tdrill = null;
+    updateTestDrillButton();
+  }else{
+    DB.ppos = null;
+    SET = words;
+  }
+  correctCount = test ? p.correct : words.length;
+  missed = []; START_IDX = 0;
+  finish(test ? p.asked : words.length);
+  if(!test) $("#r-score").innerHTML = `<b>${words.length}</b>この ことばを ${DRILL_REPS}かいずつ かいたよ！`;
+  $("#r-msg").textContent = (test ? `${words.length}この ことばを ${DRILL_REPS}かいずつ れんしゅうしたよ！ ` : "") +
+    `あかペンと ぴったりだった のは ${good} / ${total}かい。` +
     (good === total ? " かんぺき！" : good >= total * .7 ? " とっても じょうず！" : " つぎは もっと ぴったりに なるよ！");
   $("#r-practice").innerHTML =
     `<div class="card" style="text-align:center">
@@ -3789,7 +3847,19 @@ $("#dr-clear").addEventListener("click", () => { seTap(); clearDrill(); });
 $("#dr-model").addEventListener("click", () => { seTap(); toggleModel(); });
 $("#dr-order").addEventListener("click", () => { seTap(); playOrder(); });
 $("#dr-check").addEventListener("click", () => { seTap(); D.checked ? nextDrill() : checkDrill(); });
-$("#dr-quit").addEventListener("click", () => { seTap(); saveDrillPos(); renderPick(); show("s-pick"); });
+$("#btn-tdrill").addEventListener("click", () => { seTap(); startTestDrill(); });
+$("#dr-quit").addEventListener("click", () => {
+  seTap();
+  saveDrillPos();
+  if(D.source === "test"){
+    D.checked = false;
+    if(DB.tdrill.wi >= D.words.length) finishDrill();
+    goHome();
+  }else{
+    renderPick();
+    show("s-pick");
+  }
+});
 
 /* ============================================================
    ver.2-3. スタンプの「ポンッ」
@@ -3888,7 +3958,7 @@ function applyRange(){
   $$("#range-pills .range-pill").forEach(b => b.classList.toggle("on", b.dataset.g === g));
   const n1 = QUESTIONS.filter(inRange).length;
   const n2 = JUKUGO.filter(inRange).length;
-  $("#range-note").innerHTML = `レベル1 <b>${n1}</b>もん ／ レベル2 <b>${n2}</b>もん<br><span style="font-size:.92em">テストべんきょう：13〜59ページ <b>${TEST_NEW.length}</b>もん ／ 3年生の これまで <b>${TEST_LEARNED.length}</b>もん ／ まえの はんい <b>${TEST.length}</b>もん（1かいに 5もん、ゆびで かく）</span>`;
+  $("#range-note").innerHTML = `レベル1 <b>${n1}</b>もん ／ レベル2 <b>${n2}</b>もん<br><span style="font-size:.92em">テストべんきょう：13〜59ページ <b>${TEST_NEW.length}</b>もん ／ 3年生の これまで <b>${TEST_LEARNED.length}</b>もん ／ まえの はんい <b>${TEST.length}</b>もん（1かいに 10もん、まちがえたら 10かい れんしゅう）</span>`;
 }
 
 /* ふりがなの表示切り替え（よめるように なったら けして よむ れんしゅう） */
@@ -4423,6 +4493,7 @@ document.addEventListener("keydown", e => {
 });
 
 function goHome(){
+  updateTestDrillButton();
   W.token++;            // かきかけの もんだいを とめる
   W.done = true;
   renderStamps($("#home-stamps"), $("#home-stamp-note"));
@@ -4439,6 +4510,8 @@ $("#home-buddy").addEventListener("click", () => {
 });
 
 /* さいしょの びょうが */
+updateTestDrillButton();
+if(DB.tdrill && DB.tdrill.wi >= DB.tdrill.words.length) startTestDrill();
 renderStamps($("#home-stamps"), $("#home-stamp-note"));
 applyRange();
 applyFurigana();
